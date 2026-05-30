@@ -83,10 +83,30 @@ app.include_router(skill_router.router)
 app.include_router(video_router.router)
 app.mount("/videos", StaticFiles(directory=str(VIDEO_STORE_DIR)), name="videos")
 
-@app.get("/")
-async def root():
-    return {
-        "service": "AI Tutorial Backend",
-        "version": "2.0.0",
-        "status": "running",
-    }
+static_dir = Path(__file__).resolve().parent / "static"
+
+if static_dir.exists():
+    app.mount("/assets", StaticFiles(directory=str(static_dir / "assets")), name="assets")
+    app.mount("/canvaskit", StaticFiles(directory=str(static_dir / "canvaskit")), name="canvaskit")
+    app.mount("/icons", StaticFiles(directory=str(static_dir / "icons")), name="icons")
+
+    @app.get("/")
+    async def root():
+        from fastapi.responses import FileResponse
+        return FileResponse(str(static_dir / "index.html"))
+
+    @app.get("/{filename:path}")
+    async def serve_frontend(filename: str):
+        from fastapi.responses import FileResponse
+        file_path = static_dir / filename
+        if file_path.exists() and file_path.is_file():
+            return FileResponse(str(file_path))
+        return FileResponse(str(static_dir / "index.html"))
+else:
+    @app.get("/")
+    async def root():
+        return {
+            "service": "AI Tutorial Backend",
+            "version": "2.0.0",
+            "status": "running",
+        }
