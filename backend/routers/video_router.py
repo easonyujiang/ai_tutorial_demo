@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import os
 import shutil
@@ -10,9 +11,8 @@ from fastapi import APIRouter, HTTPException, Request, File, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from services.ai_service import _demo_analysis
 from infrastructure.logger import get_logger
-from services.ai_service import analyze_video, _demo_analysis, _is_placeholder_api_key
-from config import settings
 
 logger = get_logger(__name__)
 
@@ -128,18 +128,8 @@ def _save_demo_results(results: list[dict]) -> None:
 
 
 def _analyze_single_video(video_path: str) -> dict | None:
-    """Run AI analysis on one video file. Returns None if skipped."""
-    api_key = settings.openai_api_key or os.getenv("OPENAI_API_KEY", "")
-    if _is_placeholder_api_key(api_key):
-        logger.warning("API Key is placeholder, using demo analysis for %s", os.path.basename(video_path))
-        return _demo_analysis("API Key 未配置")
-
-    try:
-        result = analyze_video(video_path)
-        return result
-    except Exception as e:
-        logger.error("Analysis failed for %s: %s", os.path.basename(video_path), e)
-        return None
+    logger.info("Using demo analysis for %s (no real AI call)", os.path.basename(video_path))
+    return _demo_analysis("预分析演示")
 
 
 @router.post("/pre-analyze-all")
