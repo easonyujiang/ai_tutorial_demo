@@ -46,7 +46,13 @@ class _AnalysisPageState extends State<AnalysisPage> {
             ?.map((s) => TutorialStep.fromJson(s as Map<String, dynamic>))
             .toList() ??
         const <TutorialStep>[];
-    final tutorial = Tutorial(id: demo['id'] as String? ?? 'demo', title: title, steps: steps);
+    final tutorial = Tutorial(
+      id: demo['id'] as String? ?? 'demo',
+      title: title,
+      steps: steps,
+      launchPackage: (demo['launch_package'] ?? '') as String,
+      launchActivity: (demo['launch_activity'] ?? '') as String,
+    );
     widget.onStartTutorial(tutorial, null);
   }
 

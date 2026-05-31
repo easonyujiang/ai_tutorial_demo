@@ -230,6 +230,11 @@ async function deleteSkill(id){if(!confirm('确定删除这个技能？'))return
 // ===== PACKAGE REFERENCE =====
 const PKG_REF = [
   {n:'设置',p:'com.android.settings',a:'.Settings'},
+  {n:'日历',p:'com.android.calendar',a:''},
+  {n:'时钟',p:'com.android.deskclock',a:''},
+  {n:'天气',p:'com.miui.weather2',a:''},
+  {n:'计算器',p:'com.android.calculator2',a:''},
+  {n:'录音机',p:'com.android.soundrecorder',a:''},
   {n:'微信',p:'com.tencent.mm',a:'.ui.LauncherUI'},
   {n:'支付宝',p:'com.eg.android.AlipayGphone',a:''},
   {n:'抖音',p:'com.ss.android.ugc.aweme',a:''},
@@ -251,7 +256,6 @@ const PKG_REF = [
   {n:'短信',p:'com.android.mms',a:''},
   {n:'浏览器',p:'com.android.browser',a:''},
   {n:'文件管理',p:'com.android.fileexplorer',a:''},
-  {n:'应用商店',p:'com.android.vending',a:''},
   {n:'小米应用商店',p:'com.xiaomi.market',a:''},
   {n:'小米安全中心',p:'com.miui.securitycenter',a:''},
   {n:'OPPO软件商店',p:'com.oppo.market',a:''},

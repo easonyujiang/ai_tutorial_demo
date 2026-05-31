@@ -119,6 +119,8 @@ class ChatController extends ChangeNotifier {
             id: sessionId,
             title: status.title,
             steps: status.steps,
+            launchPackage: status.launchPackage,
+            launchActivity: status.launchActivity,
           );
           updateMessage(loadingId, '视频解析完成！',
               kind: ChatMessageKind.tutorialReady);

@@ -8,6 +8,11 @@ import '../config.dart';
 
 const _appPresets = <Map<String, String>>[
   {'name': '设置', 'pkg': 'com.android.settings', 'act': '.Settings'},
+  {'name': '日历', 'pkg': 'com.android.calendar', 'act': ''},
+  {'name': '时钟', 'pkg': 'com.android.deskclock', 'act': ''},
+  {'name': '天气', 'pkg': 'com.miui.weather2', 'act': ''},
+  {'name': '计算器', 'pkg': 'com.android.calculator2', 'act': ''},
+  {'name': '录音机', 'pkg': 'com.android.soundrecorder', 'act': ''},
   {'name': '微信', 'pkg': 'com.tencent.mm', 'act': '.ui.LauncherUI'},
   {'name': '支付宝', 'pkg': 'com.eg.android.AlipayGphone', 'act': ''},
   {'name': '抖音', 'pkg': 'com.ss.android.ugc.aweme', 'act': ''},
@@ -28,7 +33,6 @@ const _appPresets = <Map<String, String>>[
   {'name': '短信', 'pkg': 'com.android.mms', 'act': ''},
   {'name': '浏览器', 'pkg': 'com.android.browser', 'act': ''},
   {'name': '文件管理', 'pkg': 'com.android.fileexplorer', 'act': ''},
-  {'name': '应用商店', 'pkg': 'com.android.vending', 'act': ''},
 ];
 
 class SkillEditorPage extends StatefulWidget {

@@ -81,42 +81,42 @@ class TutorialAccessibilityService : AccessibilityService() {
 
     private fun findTextOnScreen(targetText: String): Rect? {
         if (targetText.isBlank()) return null
-        val roots = mutableListOf<AccessibilityNodeInfo>()
-        rootInActiveWindow?.let { roots.add(it) }
-        if (roots.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            windows?.forEach { roots.add(it.root) }
-        }
-        for (root in roots) {
-            val nodes = root.findAccessibilityNodeInfosByText(targetText)
-            for (node in nodes) {
-                if (node.text?.toString()?.contains(targetText, ignoreCase = true) == true) {
-                    val rect = Rect()
-                    node.getBoundsInScreen(rect)
-                    if (rect.width() > 0 && rect.height() > 0) {
-                        node.recycle()
-                        return rect
-                    }
-                }
-                node.recycle()
+        val root = rootInActiveWindow ?: return null
+        val nodes = root.findAccessibilityNodeInfosByText(targetText)
+        var bestRect: Rect? = null
+        var bestScore = -1
+        for (node in nodes) {
+            val nodeText = node.text?.toString() ?: ""
+            if (!nodeText.contains(targetText, ignoreCase = true)) {
+                node.recycle(); continue
             }
-            root.recycle()
+            val rect = Rect()
+            node.getBoundsInScreen(rect)
+            if (rect.width() <= 0 || rect.height() <= 0) {
+                node.recycle(); continue
+            }
+            if (!node.isVisibleToUser) {
+                node.recycle(); continue
+            }
+            var score = 0
+            if (nodeText.equals(targetText, ignoreCase = true)) score += 100
+            if (node.isClickable) score += 10
+            if (nodeText.trim().length == targetText.trim().length) score += 30
+            if (rect.width() in 60..1000 && rect.height() in 30..300) score += 20
+            if (score > bestScore) {
+                bestScore = score
+                bestRect = Rect(rect)
+            }
+            node.recycle()
         }
-        return null
+        root.recycle()
+        return bestRect
     }
 
     private fun findDescriptionOnScreen(targetDesc: String): Rect? {
         if (targetDesc.isBlank()) return null
-        val roots = mutableListOf<AccessibilityNodeInfo>()
-        rootInActiveWindow?.let { roots.add(it) }
-        if (roots.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            windows?.forEach { roots.add(it.root) }
-        }
-        for (root in roots) {
-            val result = findNodeByDesc(root, targetDesc)
-            root.recycle()
-            if (result != null) return result
-        }
-        return null
+        val root = rootInActiveWindow ?: return null
+        return findNodeByDesc(root, targetDesc)
     }
 
     private fun findNodeByDesc(node: AccessibilityNodeInfo, desc: String): Rect? {

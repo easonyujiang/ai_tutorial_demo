@@ -34,8 +34,9 @@ object TutorialTargetResolver {
                 launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 launchIntent
             } else {
-                Intent().apply {
-                    setClassName(packageName, "${packageName}.MainActivity")
+                Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                    setPackage(packageName)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             }

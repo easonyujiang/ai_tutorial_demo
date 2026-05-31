@@ -127,6 +127,8 @@ class SessionStatusData {
   final List<TutorialStep> steps;
   final String errorMessage;
   final String progress;
+  final String launchPackage;
+  final String launchActivity;
 
   const SessionStatusData({
     required this.sessionId,
@@ -137,6 +139,8 @@ class SessionStatusData {
     this.steps = const [],
     this.errorMessage = '',
     this.progress = '',
+    this.launchPackage = '',
+    this.launchActivity = '',
   });
 
   factory SessionStatusData.fromJson(Map<String, dynamic> json) {
@@ -152,6 +156,8 @@ class SessionStatusData {
           const [],
       errorMessage: (json['error_message'] ?? '') as String,
       progress: (json['progress'] ?? '') as String,
+      launchPackage: (json['launch_package'] ?? '') as String,
+      launchActivity: (json['launch_activity'] ?? '') as String,
     );
   }
 }

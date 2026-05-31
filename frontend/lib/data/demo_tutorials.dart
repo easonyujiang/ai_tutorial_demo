@@ -6,6 +6,7 @@ class DemoTutorials {
     return Tutorial(
       id: 'wifi_guide',
       title: '如何连接 Wi-Fi',
+      launchPackage: 'com.android.settings',
       steps: [
         const TutorialStep(
           instruction: '请点击 WLAN 进入设置',
@@ -36,6 +37,7 @@ class DemoTutorials {
     return Tutorial(
       id: 'bt_guide',
       title: '如何连接蓝牙设备',
+      launchPackage: 'com.android.settings',
       steps: [
         const TutorialStep(
           instruction: '点击蓝牙进入设置',

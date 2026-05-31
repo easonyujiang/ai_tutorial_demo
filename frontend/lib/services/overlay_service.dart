@@ -52,6 +52,8 @@ class OverlayService {
           .map(
             (s) => {
               'instruction': s.instruction,
+              'target_text': s.targetText,
+              'target_description': s.targetDescription,
               'rect': {
                 'left': s.relativeRect.left,
                 'top': s.relativeRect.top,

@@ -34,6 +34,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('[Tutorial] initState, steps=${widget.tutorial.steps.length}, sid=${widget.sessionId}');
     _executeCurrentStep();
   }
 
@@ -79,6 +80,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
     try {
       final step = steps[_currentIndex];
+      debugPrint('[Tutorial] step $_currentIndex: targetText="${step.targetText}", targetDesc="${step.targetDescription}"');
       String targetText = step.targetText;
       String targetDesc = step.targetDescription;
       String pageDesc = step.pageDescription;
@@ -98,8 +100,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
       if (!mounted) return;
 
-      _updateOverlayInstruction(instruction, targetText, targetDesc);
+      debugPrint('[Tutorial] before _locateAndHighlightTarget');
       await _locateAndHighlightTarget(targetText, targetDesc);
+      debugPrint('[Tutorial] after _locateAndHighlightTarget, status=$_statusText');
 
       if (!mounted) return;
       setState(() {
@@ -133,9 +136,11 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   Future<void> _locateAndHighlightTarget(
       String targetText, String targetDesc) async {
+    debugPrint('[Tutorial] _locate start: targetText="$targetText", targetDesc="$targetDesc"');
     Rect? foundRect;
 
     await Future.delayed(const Duration(milliseconds: 1200));
+    debugPrint('[Tutorial] after 1200ms delay, starting node search');
 
     if (targetText.isNotEmpty) {
       setState(() => _statusText = '正在通过无障碍服务查找 "$targetText"...');
