@@ -1,7 +1,7 @@
+import asyncio
 import json
 import os
 import tempfile
-import time
 import uuid
 from pathlib import Path
 
@@ -90,7 +90,7 @@ async def analyze_video_url(body: AnalyzeRequest):
         raise HTTPException(status_code=400, detail="请输入视频链接")
 
     logger.info("Web skill analyze: url=%s", url[:80])
-    time.sleep(1.8)
+    await asyncio.sleep(1.8)
 
     demo = _pick_demo(url)
     if demo:
@@ -141,7 +141,7 @@ async def analyze_video_upload(file: UploadFile = File(...)):
                 total += len(chunk)
         logger.info("Web skill upload: %s (%.1fMB)", file.filename, total / 1024 / 1024)
 
-        time.sleep(1.5)
+        await asyncio.sleep(1.5)
         demo = _pick_demo(str(uuid.uuid4()))
         if demo:
             title = str(demo.get("title", "教程"))

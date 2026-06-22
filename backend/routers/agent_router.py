@@ -97,6 +97,11 @@ async def agent_step(body: StepActionRequest):
 @router.get("/cards")
 async def agent_cards():
     orch = get_orchestrator()
-    # 触发 greeting → 获取卡片
-    calls = orch.handle_message("cards_init", "你好")
-    return {"cards": calls[0]["params"]["cards"] if calls else []}
+    try:
+        calls = orch.handle_message("cards_init", "你好")
+        if calls and calls[0].get("tool") == "show_cards":
+            return {"cards": calls[0]["params"].get("cards", [])}
+        return {"cards": []}
+    except Exception as e:
+        logger.error("Agent cards error: %s", e)
+        return {"cards": []}

@@ -16,7 +16,7 @@ from infrastructure.logger import setup_logging, get_logger
 from infrastructure.log_capture import get_log_capture
 from infrastructure.session_manager import SessionManager
 from config import settings
-from routers import tutorial_router, chat_router, legacy_router, monitor_router, skill_router, video_router, agent_router, workflow_router
+from routers import tutorial_router, chat_router, monitor_router, skill_router, video_router, agent_router, workflow_router
 
 load_dotenv()
 
@@ -84,7 +84,6 @@ app.include_router(agent_router.router)
 app.include_router(workflow_router.router)
 app.include_router(tutorial_router.router)
 app.include_router(chat_router.router)
-app.include_router(legacy_router.router)
 app.include_router(monitor_router.router)
 app.include_router(skill_router.router)
 app.include_router(video_router.router)
