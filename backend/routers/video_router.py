@@ -91,32 +91,6 @@ async def import_local_videos(request: Request, body: ImportLocalVideosRequest):
     }
 
 
-class LocalFileReadRequest(BaseModel):
-    path: str
-
-
-LOCAL_VIDEO_ROOT = PROJECT_ROOT / "backend" / "demo_videos"
-
-@router.post("/read-local-file")
-async def read_local_file(req: LocalFileReadRequest):
-    file_path = Path(req.path).expanduser().resolve()
-    allowed_dir = LOCAL_VIDEO_ROOT.resolve()
-    try:
-        file_path.relative_to(allowed_dir)
-    except ValueError:
-        raise HTTPException(status_code=403, detail="仅允许访问 demo_videos 目录下的文件")
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="文件不存在")
-    ext = file_path.suffix.lower()
-    media_type = "application/octet-stream"
-    if ext in {".mp4", ".m4v"}:
-        media_type = "video/mp4"
-    elif ext in {".mov"}:
-        media_type = "video/quicktime"
-    elif ext in {".avi"}:
-        media_type = "video/x-msvideo"
-    return FileResponse(str(file_path), media_type=media_type)
-
 
 # ── Pre-computed Demo API ──────────────────────────────────────────
 

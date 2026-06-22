@@ -18,6 +18,17 @@ router = APIRouter(prefix="/api/workflow", tags=["workflow"])
 
 AI_WORKFLOW_BIN = Path.home() / "bin" / "ai-workflow"
 AI_WORKFLOW_LOG_DIR = Path.home() / ".ai-workflow" / "logs"
+AI_WORKFLOW_PROJECTS_DIR = Path.home() / ".ai-workflow" / "projects"
+
+# 任务类型 allowlist（与 ~/.ai-workflow/config.json 中的 agent_mapping 保持一致）
+ALLOWED_TASKS = {"develop", "audit", "refactor", "release", "monitor", "research"}
+
+
+def _get_allowed_projects() -> set[str]:
+    """动态读取 ~/.ai-workflow/projects/ 下的项目目录作为 allowlist"""
+    if not AI_WORKFLOW_PROJECTS_DIR.exists():
+        return set()
+    return {p.name for p in AI_WORKFLOW_PROJECTS_DIR.iterdir() if p.is_dir()}
 
 
 def _run_ai_workflow(args: list[str], timeout: int = 60) -> tuple[int, str, str]:
@@ -36,6 +47,18 @@ def _workflow_id_from_line(line: str) -> str | None:
 
 @router.post("/start", response_model=WorkflowStartResponse)
 async def start_workflow(body: WorkflowStartRequest):
+    allowed_projects = _get_allowed_projects()
+    if body.project not in allowed_projects:
+        raise HTTPException(
+            status_code=400,
+            detail=f"无效的项目名称: {body.project}，可用项目: {sorted(allowed_projects)}",
+        )
+    if body.task not in ALLOWED_TASKS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"无效的任务类型: {body.task}，可用类型: {sorted(ALLOWED_TASKS)}",
+        )
+
     args = [
         "--project", body.project,
         "--task", body.task,
