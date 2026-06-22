@@ -95,9 +95,16 @@ class LocalFileReadRequest(BaseModel):
     path: str
 
 
+LOCAL_VIDEO_ROOT = PROJECT_ROOT / "backend" / "demo_videos"
+
 @router.post("/read-local-file")
 async def read_local_file(req: LocalFileReadRequest):
-    file_path = Path(req.path)
+    file_path = Path(req.path).expanduser().resolve()
+    allowed_dir = LOCAL_VIDEO_ROOT.resolve()
+    try:
+        file_path.relative_to(allowed_dir)
+    except ValueError:
+        raise HTTPException(status_code=403, detail="仅允许访问 demo_videos 目录下的文件")
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="文件不存在")
     ext = file_path.suffix.lower()

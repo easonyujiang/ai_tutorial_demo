@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../services/tutorial_service.dart';
 
 const _appPresets = <Map<String, String>>[
   {'name': '设置', 'pkg': 'com.android.settings', 'act': '.Settings'},
@@ -61,6 +63,16 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
   String? _videoUrl;
   String? _uploadFileName;
 
+  /// 后端模式下从当前 backendUrl 构建完整 demo 视频链接；纯前端模式保持相对路径
+  static List<Map<String, String>> get _videoPreviews {
+    final base = AppConfig.backendUrl.replaceAll(RegExp(r'/$'), '');
+    return [
+      {'label': '隐私设置', 'url': '$base/videos/2e95bf25b68d43de9c89491a6ca0f923.mp4'},
+      {'label': 'APK Pure', 'url': '$base/videos/a2d984223f59470f895238573c105cb4.mp4'},
+      {'label': '手机管家', 'url': '$base/videos/40ef1d2aaf034c28a2ca15c8ea1c78eb.mp4'},
+    ];
+  }
+
   @override
   void initState() {
     super.initState();
@@ -101,15 +113,9 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
     if (url.isEmpty) return;
     setState(() { _analyzing = true; _analyzeError = null; });
     try {
-      final uri = Uri.parse('${AppConfig.backendUrl}/api/skills/analyze');
-      final resp = await http.post(uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'url': url}),
-      ).timeout(const Duration(seconds: 300));
-      if (resp.statusCode != 200) {
-        throw _parseError(resp.body);
-      }
-      final data = jsonDecode(resp.body) as Map<String, dynamic>;
+      final service = TutorialService(baseUrl: AppConfig.backendUrl, timeout: const Duration(seconds: 300));
+      final data = await service.analyzeUrlForSkill(url);
+      _videoUrl = url;
       _applyAnalysis(data);
     } catch (e) {
       setState(() => _analyzeError = e.toString());
@@ -239,6 +245,7 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
         'device_allowlist': _deviceController.text.trim(),
         'os_allowlist': _osController.text.trim(),
         'video_url': _videoUrl ?? '',
+        'policy_basis': '',
         'steps': _steps.where((s) => s.instruction.isNotEmpty).map((s) => {
           'instruction': s.instruction,
           'target_text': s.targetText,
@@ -308,6 +315,7 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
   }
 
   Widget _buildVideoSection() {
+    final allowUpload = AppConfig.backendUrl.contains('localhost') || AppConfig.backendUrl.contains('127.0.0.1');
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -324,6 +332,12 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
               SizedBox(width: 6),
               Text(' AI 智能解析', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
             ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: _videoPreviews.map((v) => _quickUrlChip(v['label']!, v['url']!)).toList(),
           ),
           const SizedBox(height: 10),
           Row(
@@ -355,19 +369,19 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
               const SizedBox(width: 8),
               InkWell(
                 borderRadius: BorderRadius.circular(10),
-                onTap: _uploadVideo,
+                onTap: allowUpload ? _uploadVideo : null,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                   decoration: BoxDecoration(
                     color: const Color(0xFF12122A),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.upload_file, color: Color(0xFF667EEA), size: 18),
+                      Icon(Icons.upload_file, color: allowUpload ? const Color(0xFF667EEA) : const Color(0xFF3A3A6A), size: 18),
                       SizedBox(width: 4),
-                      Text('上传', style: TextStyle(color: Color(0xFF8A8AB0), fontSize: 12)),
+                      Text('上传', style: TextStyle(color: allowUpload ? const Color(0xFF8A8AB0) : const Color(0xFF3A3A6A), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -406,12 +420,40 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
                   children: [
                     const Icon(Icons.videocam, color: Color(0xFF667EEA), size: 14),
                     const SizedBox(width: 4),
-                    Expanded(child: Text('已关联视频', style: TextStyle(color: Color(0xFF667EEA), fontSize: 11))),
+                    const Expanded(child: Text('已关联视频', style: TextStyle(color: Color(0xFF667EEA), fontSize: 11))),
+                    TextButton(
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: _videoUrl!));
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('已复制视频链接')));
+                      },
+                      child: const Text('复制', style: TextStyle(color: Color(0xFF667EEA), fontSize: 11)),
+                    ),
                   ],
                 ),
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _quickUrlChip(String label, String url) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: () {
+        _urlController.text = url;
+        _videoUrl = url;
+        setState(() {});
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF12122A),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: const Color(0xFF2A2A4A)),
+        ),
+        child: Text(label, style: const TextStyle(color: Color(0xFF8A8AB0), fontSize: 11)),
       ),
     );
   }

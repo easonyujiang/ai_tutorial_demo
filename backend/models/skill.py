@@ -17,6 +17,7 @@ class SkillStep(BaseModel):
     target_description: str = ""
     target_type: str = "text"
     page_description: str = ""
+    screenshot: str = ""
 
 
 class Skill(BaseModel):
@@ -28,6 +29,7 @@ class Skill(BaseModel):
     launch_package: str = ""
     launch_activity: str = ""
     video_url: str = ""
+    policy_basis: str = ""
     steps: list[SkillStep] = []
     created_at: str = ""
     updated_at: str = ""

@@ -3,7 +3,7 @@
     "id": "2e95bf25b68d43de9c89491a6ca0f923",
     "title": "小米手机隐私相关设置操作指南",
     "video_filename": "2e95bf25b68d43de9c89491a6ca0f923.mp4",
-    "video_url": "http://172.20.10.9:8000/videos/2e95bf25b68d43de9c89491a6ca0f923.mp4",
+    "video_url": "/videos/2e95bf25b68d43de9c89491a6ca0f923.mp4",
     "steps": [
       {
         "instruction": "进入手机设置中的隐私设置页面",
@@ -28,7 +28,7 @@
     "id": "40ef1d2aaf034c28a2ca15c8ea1c78eb",
     "title": "手机管家隐私保护与传感器权限设置教程",
     "video_filename": "40ef1d2aaf034c28a2ca15c8ea1c78eb.mp4",
-    "video_url": "http://172.20.10.9:8000/videos/40ef1d2aaf034c28a2ca15c8ea1c78eb.mp4",
+    "video_url": "/videos/40ef1d2aaf034c28a2ca15c8ea1c78eb.mp4",
     "steps": [
       {
         "instruction": "打开手机管家应用",
@@ -74,7 +74,7 @@
     "id": "Test_compressed",
     "title": "小米系统广告设置操作",
     "video_filename": "Test_compressed.mp4",
-    "video_url": "http://172.20.10.9:8000/videos/Test_compressed.mp4",
+    "video_url": "/videos/Test_compressed.mp4",
     "steps": [
       {
         "instruction": "进入手机主屏幕，查看桌面上的应用图标",
@@ -106,7 +106,7 @@
     "id": "a2d984223f59470f895238573c105cb4",
     "title": "在应用商店搜索APK Pure并查看MIUI14修复信息",
     "video_filename": "a2d984223f59470f895238573c105cb4.mp4",
-    "video_url": "http://172.20.10.9:8000/videos/a2d984223f59470f895238573c105cb4.mp4",
+    "video_url": "/videos/a2d984223f59470f895238573c105cb4.mp4",
     "steps": [
       {
         "instruction": "在应用商店中搜索“APK Pure”",
