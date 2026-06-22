@@ -1,3 +1,4 @@
+import asyncio as _asyncio
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,7 +16,7 @@ from infrastructure.logger import setup_logging, get_logger
 from infrastructure.log_capture import get_log_capture
 from infrastructure.session_manager import SessionManager
 from config import settings
-from routers import tutorial_router, chat_router, legacy_router, monitor_router, skill_router, video_router
+from routers import tutorial_router, chat_router, legacy_router, monitor_router, skill_router, video_router, agent_router, workflow_router
 
 load_dotenv()
 
@@ -36,6 +37,10 @@ async def lifespan(app: FastAPI):
     app.state.ocr_service = None
     logger.info("SessionManager initialized")
     logger.info("Monitor available at http://localhost:8000/monitor")
+
+    # 后台预加载 EasyOCR（首次模型下载 ~100MB，避免首次截图超时）
+    _asyncio.create_task(_preload_ocr())
+
     yield
     logger.info("AI Tutorial Backend shutting down")
 
@@ -53,7 +58,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -75,6 +80,8 @@ async def log_requests(request: Request, call_next):
     return response
 
 
+app.include_router(agent_router.router)
+app.include_router(workflow_router.router)
 app.include_router(tutorial_router.router)
 app.include_router(chat_router.router)
 app.include_router(legacy_router.router)
@@ -110,3 +117,15 @@ else:
             "version": "2.0.0",
             "status": "running",
         }
+
+
+async def _preload_ocr():
+    """后台预加载 EasyOCR 模型（首次模型下载 ~100MB，避免首次截图超时）"""
+    try:
+        logger.info("Preloading EasyOCR (background)...")
+        from services.ocr_service import _get_reader
+        import asyncio as _async
+        await _async.to_thread(_get_reader)
+        logger.info("EasyOCR preload done")
+    except Exception as e:
+        logger.warning("EasyOCR preload failed (will retry on first request): %s", e)

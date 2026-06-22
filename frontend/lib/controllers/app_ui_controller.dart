@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum MainPage { analysis, skillLibrary }
+enum MainPage { agentChat, analysis, skillLibrary, workflow }
 
 class PermissionStatus {
   bool overlayGranted;
@@ -15,7 +15,7 @@ class PermissionStatus {
 }
 
 class AppUiController extends ChangeNotifier {
-  MainPage _currentPage = MainPage.analysis;
+  MainPage _currentPage = MainPage.agentChat;
   bool _reopenPanelAfterTutorial = false;
   bool _demoMode = true;
   PermissionStatus _permissions = PermissionStatus();

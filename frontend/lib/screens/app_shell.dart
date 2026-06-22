@@ -7,6 +7,9 @@ import '../models/tutorial.dart';
 import '../services/overlay_service.dart';
 import 'analysis_page.dart';
 import 'skill_library_page.dart';
+import 'tutorial_player_page.dart';
+import 'agent_chat_page.dart';
+import 'workflow_dashboard_page.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -51,13 +54,33 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> _startTutorial(Tutorial tutorial, String? sessionId) async {
-    final sid = sessionId ?? tutorial.id;
-    final uiCtrl = context.read<AppUiController>();
-    final voiceCtrl = context.read<VoiceController>();
-
     try {
+      final voiceCtrl = context.read<VoiceController>();
+
+      // Web 端：直接打开内置播放器（无原生平台通道）
       final canDraw = await OverlayService.canDrawOverlays();
-      if (!canDraw && mounted) {
+      if (!canDraw) {
+        // Flutter Web / 无原生悬浮窗权限 → 使用内置引导播放器
+        if (!mounted) return;
+        await voiceCtrl.stop();
+        final result = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => TutorialPlayerPage(
+                tutorial: tutorial,
+                policyBasis: tutorial.policyBasis.isNotEmpty ? tutorial.policyBasis : null,
+              ),
+          ),
+        );
+        if (result == true && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('教程已完成'), backgroundColor: Color(0xFF22C55E)),
+          );
+        }
+        return;
+      }
+
+      // 原生端：使用悬浮窗 + 无障碍服务
+      if (mounted) {
         final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
@@ -116,10 +139,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       body: Consumer<AppUiController>(
         builder: (_, uiCtrl, child) {
           switch (uiCtrl.currentPage) {
+            case MainPage.agentChat:
+              return const AgentChatPage();
             case MainPage.analysis:
               return AnalysisPage(onStartTutorial: _startTutorial);
             case MainPage.skillLibrary:
               return SkillLibraryPage(onStartTutorial: _startTutorial);
+            case MainPage.workflow:
+              return const WorkflowDashboardPage();
           }
         },
       ),
@@ -131,7 +158,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final perms = uiCtrl.permissions;
 
     return Drawer(
-      width: 280,
+      width: 260,
       child: Container(
         color: const Color(0xFF12122A),
         child: SafeArea(
@@ -139,6 +166,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             children: [
               _buildDrawerHeader(),
               const Divider(color: Color(0xFF2A2A4A), height: 1),
+              _buildNavItem(
+                icon: Icons.assistant,
+                label: '智能助手',
+                subtitle: '医保经办AI助手',
+                isSelected: uiCtrl.currentPage == MainPage.agentChat,
+                onTap: () {
+                  uiCtrl.switchTo(MainPage.agentChat);
+                  Navigator.pop(context);
+                },
+              ),
               _buildNavItem(
                 icon: Icons.auto_awesome,
                 label: '解析',
@@ -156,6 +193,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 isSelected: uiCtrl.currentPage == MainPage.skillLibrary,
                 onTap: () {
                   uiCtrl.switchTo(MainPage.skillLibrary);
+                  Navigator.pop(context);
+                },
+              ),
+              _buildNavItem(
+                icon: Icons.smart_toy,
+                label: 'AI 工作流',
+                subtitle: '启动/管理工作流',
+                isSelected: uiCtrl.currentPage == MainPage.workflow,
+                onTap: () {
+                  uiCtrl.switchTo(MainPage.workflow);
                   Navigator.pop(context);
                 },
               ),
