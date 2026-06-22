@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../models/chat_message.dart';
 import '../services/chat_service.dart';
@@ -14,7 +14,7 @@ class VoiceController extends ChangeNotifier {
   final Uuid _uuid = const Uuid();
 
   bool _isActive = false;
-  WebSocket? _ws;
+  WebSocketChannel? _ws;
   StreamSubscription<Uint8List>? _audioStreamSub;
   StreamSubscription? _wsSub;
   bool _disposed = false;
@@ -68,7 +68,7 @@ class VoiceController extends ChangeNotifier {
       return;
     }
 
-    _wsSub = _ws!.listen(
+    _wsSub = _ws!.stream.listen(
       (data) {
         if (data is String) {
           appendMessage(data);
@@ -119,7 +119,7 @@ class VoiceController extends ChangeNotifier {
       await _voiceService.stopAudioStream();
     } catch (_) {}
     try {
-      _ws?.close();
+      _ws?.sink.close();
     } catch (_) {}
     _ws = null;
     _wsSub?.cancel();

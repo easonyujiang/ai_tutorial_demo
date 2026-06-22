@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../data/demo_tutorials.dart';
 import '../models/chat_message.dart';
@@ -20,7 +20,7 @@ class ChatController extends ChangeNotifier {
   final List<ChatMessage> _messages = [];
   Timer? _pollTimer;
   bool _disposed = false;
-  WebSocket? _voiceSocket;
+  WebSocketChannel? _voiceSocket;
 
   ChatController({
     required ChatService chatService,
@@ -188,11 +188,11 @@ class ChatController extends ChangeNotifier {
     }
   }
 
-  void setVoiceSocket(WebSocket? socket) {
+  void setVoiceSocket(WebSocketChannel? socket) {
     _voiceSocket = socket;
   }
 
-  WebSocket? get voiceSocket => _voiceSocket;
+  WebSocketChannel? get voiceSocket => _voiceSocket;
 
   void stopAll() {
     _pollTimer?.cancel();
@@ -205,7 +205,7 @@ class ChatController extends ChangeNotifier {
     _pollTimer?.cancel();
     _pollTimer = null;
     try {
-      _voiceSocket?.close();
+      _voiceSocket?.sink.close();
     } catch (_) {}
     _voiceSocket = null;
     super.dispose();

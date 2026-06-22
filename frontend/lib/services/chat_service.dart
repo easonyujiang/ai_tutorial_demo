@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 class ChatService {
   final String baseUrl;
@@ -26,7 +26,7 @@ class ChatService {
     return (data['reply'] ?? data['message'] ?? '').toString();
   }
 
-  Future<WebSocket> connectVoiceStream(String? sessionId) async {
+  Future<WebSocketChannel> connectVoiceStream(String? sessionId) async {
     if (baseUrl.isEmpty) {
       throw StateError('baseUrl is empty; cannot connect WebSocket.');
     }
@@ -35,6 +35,6 @@ class ChatService {
         .replaceFirst('https://', 'wss://');
     final query = sessionId != null ? '?session_id=$sessionId' : '';
     final uri = Uri.parse('$wsUrl/api/v1/chat/voice-stream$query');
-    return WebSocket.connect(uri.toString()).timeout(const Duration(seconds: 15));
+    return WebSocketChannel.connect(uri);
   }
 }
