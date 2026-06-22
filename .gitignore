@@ -15,4 +15,3 @@ CMakeCache.txt
 backend/.DS_Store
 
 # Build outputs
-backend/static/
