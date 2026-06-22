@@ -257,12 +257,41 @@ class GuideAgent:
     @staticmethod
     def _resolve_rect(target_text: str) -> dict:
         t = target_text
+        # 医保经办场景高亮区域（与前端 tutorial_player_page.dart 保持一致）
         if "异地就医" in t:
             return {"left": 0.05, "top": 0.34, "width": 0.38, "height": 0.06}
         if "快速备案" in t:
             return {"left": 0.15, "top": 0.28, "width": 0.60, "height": 0.06}
-        if "确认提交" in t:
+        if "医保电子凭证" in t:
+            return {"left": 0.08, "top": 0.12, "width": 0.62, "height": 0.08}
+        if "立即激活" in t:
+            return {"left": 0.20, "top": 0.72, "width": 0.60, "height": 0.08}
+        if "门诊费用" in t or "门诊报销" in t:
+            return {"left": 0.08, "top": 0.38, "width": 0.57, "height": 0.05}
+        if "参保登记" in t:
+            return {"left": 0.08, "top": 0.50, "width": 0.42, "height": 0.05}
+        if "参保类型" in t:
+            return {"left": 0.10, "top": 0.24, "width": 0.65, "height": 0.06}
+        if "提交" in t and "登记" in t:
+            return {"left": 0.15, "top": 0.62, "width": 0.60, "height": 0.07}
+        if "提交申请" in t:
+            return {"left": 0.15, "top": 0.78, "width": 0.60, "height": 0.07}
+        if t == "提交":
+            return {"left": 0.15, "top": 0.78, "width": 0.60, "height": 0.07}
+        if "确认提交" in t or "确认绑定" in t:
             return {"left": 0.15, "top": 0.82, "width": 0.70, "height": 0.08}
+        if t == "确认":
+            return {"left": 0.20, "top": 0.80, "width": 0.60, "height": 0.08}
+        if "药品目录" in t:
+            return {"left": 0.08, "top": 0.45, "width": 0.48, "height": 0.05}
+        if "亲情账户" in t:
+            return {"left": 0.06, "top": 0.55, "width": 0.38, "height": 0.05}
+        if "添加家庭" in t or "添加家庭成员" in t:
+            return {"left": 0.15, "top": 0.22, "width": 0.70, "height": 0.06}
+        if "费用明细" in t:
+            return {"left": 0.10, "top": 0.45, "width": 0.50, "height": 0.05}
+        if t == "详情":
+            return {"left": 0.78, "top": 0.22, "width": 0.14, "height": 0.05}
         return {"left": 0.10, "top": 0.45, "width": 0.55, "height": 0.07}
 
 
