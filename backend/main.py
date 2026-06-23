@@ -7,6 +7,15 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+
+
+class CORSStaticFiles(StaticFiles):
+    """带 CORS 头的静态文件服务，解决 Flutter Web CanvasKit 加载跨域图片问题。"""
+
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        return response
 from starlette.datastructures import UploadFile
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -87,14 +96,14 @@ app.include_router(chat_router.router)
 app.include_router(monitor_router.router)
 app.include_router(skill_router.router)
 app.include_router(video_router.router)
-app.mount("/videos", StaticFiles(directory=str(VIDEO_STORE_DIR)), name="videos")
+app.mount("/videos", CORSStaticFiles(directory=str(VIDEO_STORE_DIR)), name="videos")
 
 static_dir = Path(__file__).resolve().parent / "static"
 
 if static_dir.exists():
-    app.mount("/assets", StaticFiles(directory=str(static_dir / "assets")), name="assets")
-    app.mount("/canvaskit", StaticFiles(directory=str(static_dir / "canvaskit")), name="canvaskit")
-    app.mount("/icons", StaticFiles(directory=str(static_dir / "icons")), name="icons")
+    app.mount("/assets", CORSStaticFiles(directory=str(static_dir / "assets")), name="assets")
+    app.mount("/canvaskit", CORSStaticFiles(directory=str(static_dir / "canvaskit")), name="canvaskit")
+    app.mount("/icons", CORSStaticFiles(directory=str(static_dir / "icons")), name="icons")
 
     @app.get("/")
     async def root():
