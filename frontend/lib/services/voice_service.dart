@@ -19,21 +19,30 @@ class VoiceService {
   /// 初始化语音识别
   Future<bool> _initSpeech() async {
     if (_speechInitialized) return true;
-    _speechInitialized = await _speech.initialize(
-      onError: (e) => debugPrint('语音识别错误: $e'),
-      onStatus: (s) => debugPrint('语音识别状态: $s'),
-    );
+    try {
+      _speechInitialized = await _speech.initialize(
+        onError: (e) => debugPrint('语音识别错误: $e'),
+        onStatus: (s) => debugPrint('语音识别状态: $s'),
+      );
+    } catch (e) {
+      debugPrint('语音识别初始化失败（已忽略）: $e');
+      _speechInitialized = false;
+    }
     return _speechInitialized;
   }
 
   /// 初始化语音合成
   Future<void> _initTts() async {
     if (_ttsInitialized) return;
-    await _tts.setLanguage('zh-CN');
-    await _tts.setSpeechRate(0.5);
-    await _tts.setVolume(1.0);
-    await _tts.setPitch(1.0);
-    _ttsInitialized = true;
+    try {
+      await _tts.setLanguage('zh-CN');
+      await _tts.setSpeechRate(0.5);
+      await _tts.setVolume(1.0);
+      await _tts.setPitch(1.0);
+      _ttsInitialized = true;
+    } catch (e) {
+      debugPrint('TTS 初始化失败（已忽略）: $e');
+    }
   }
 
   /// 开始监听并返回识别到的文字
@@ -87,8 +96,13 @@ class VoiceService {
   Future<void> speak(String text) async {
     final t = text.trim();
     if (t.isEmpty) return;
-    await _initTts();
-    await _tts.speak(t);
+    try {
+      await _initTts();
+      await _tts.speak(t);
+    } catch (e) {
+      // Web 端某些浏览器/上下文不支持语音合成，静默忽略避免阻塞交互
+      debugPrint('TTS 播报失败（已忽略）: $e');
+    }
   }
 
   /// 停止播报
