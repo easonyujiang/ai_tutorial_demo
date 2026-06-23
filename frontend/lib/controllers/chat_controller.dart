@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
-import '../data/demo_tutorials.dart';
 import '../models/chat_message.dart';
 import '../models/tutorial.dart';
 import '../services/chat_service.dart';
@@ -145,7 +144,7 @@ class ChatController extends ChangeNotifier {
           kind: ChatMessageKind.error);
     } catch (e) {
       _currentSessionId = null;
-      _currentTutorial = DemoTutorials.wifiTutorial;
+      _currentTutorial = null;
       updateMessage(
         loadingId,
         '解析失败，点击右侧箭头可展开查看模型服务商错误。',
@@ -154,14 +153,12 @@ class ChatController extends ChangeNotifier {
       addMessage(ChatMessage(
         id: _uuid.v4(),
         sender: MessageSender.agent,
-        text: '服务器当前未成功返回教程结果，你可以先继续体验演示任务。',
+        text: '服务器当前未成功返回教程结果，请重新粘贴视频链接再试。',
         timestamp: DateTime.now(),
         kind: ChatMessageKind.error,
         metadata: {
           'title': '模型服务商错误',
           'detail': _formatErrorDetail(e),
-          'can_continue': true,
-          'button_label': '继续任务',
         },
       ));
     }

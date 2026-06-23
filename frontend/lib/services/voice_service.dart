@@ -39,6 +39,10 @@ class VoiceService {
       await _tts.setSpeechRate(0.5);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
+      // 静默处理 TTS 内部事件，避免控制台报错
+      _tts.setErrorHandler((msg) => debugPrint('TTS 错误（已忽略）: $msg'));
+      _tts.setStartHandler(() {});
+      _tts.setCompletionHandler(() {});
       _ttsInitialized = true;
     } catch (e) {
       debugPrint('TTS 初始化失败（已忽略）: $e');

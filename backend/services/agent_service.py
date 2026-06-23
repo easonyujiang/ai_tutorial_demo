@@ -23,11 +23,12 @@ from typing import Any
 
 from config import settings
 from services.ai_service import classify_intent
+from services.policy_service import get_policy_agent
 
 logger = logging.getLogger(__name__)
 
 SKILLS_PATH = Path(__file__).resolve().parent.parent / "data" / "skills.json"
-DEMO_PATH = Path(__file__).resolve().parent.parent / "data" / "demo_results.json"
+PRE_ANALYZED_PATH = Path(__file__).resolve().parent.parent / "data" / "pre_analyzed_results.json"
 
 
 # ── 工具定义（前端渲染协议） ──────────────────────────────────────────
@@ -105,6 +106,14 @@ TOOLS_MANIFEST = {
             "policy_basis": "str|null",
         },
     },
+    "policy_answer": {
+        "description": "回答医保政策咨询问题，展示政策依据和来源",
+        "parameters": {
+            "answer": "str — 自然语言回答",
+            "sources": "list[{id, title, section, content, source_file}] — 引用的政策条款",
+            "confidence": "float — 回答置信度 0-1",
+        },
+    },
     "fallback": {
         "description": "无法识别意图时的兜底回复",
         "parameters": {
@@ -118,13 +127,20 @@ TOOLS_MANIFEST = {
 
 INTENT_PATTERNS = [
     # (pattern, intent, confidence)
+    # 政策咨询类意图优先（问题通常包含具体疑问词）
+    (r"报销比例|起付线|封顶线|支付比例|报销.*多少", "policy_question", 0.88),
+    (r"需要.*材料|准备.*什么|要带.*什么|资料|证件", "policy_question", 0.85),
+    (r"有效期|多久|多长时间|期限|几年|几个月", "policy_question", 0.85),
+    (r"政策|规定|条款|办法|规程|依据", "policy_question", 0.82),
+    (r"条件|要求|资格|符合|才能.*办理", "policy_question", 0.82),
+    # 经办场景类意图
     (r"异地就医|备案|转诊|跨省|跨市|外地看病", "remote_medical", 0.90),
     (r"医保电子凭证|医保码|激活|电子医保", "activate_card", 0.90),
     (r"门诊.*报销|报销.*门诊|看病.*报销|门诊费", "outpatient_reimburse", 0.85),
     (r"参保.*登记|登记.*参保|首次.*参保|参保登记|开始.*参保", "enroll_insurance", 0.85),
     (r"药品.*价格|集采|药品.*查询|药价|查.*药", "drug_price", 0.85),
     (r"共济|家庭成员|绑定|亲情.*账户|家庭.*绑定", "family_binding", 0.85),
-    (r"视频|教程|搜索|找.*教程|怎么.*操作|如何|演示", "search", 0.80),
+    (r"视频|教程|搜索|找.*教程|怎么.*操作|如何", "search", 0.80),
     (r"你好|帮助|hello|hi|嗨|功能|能.*什么|有什么", "greeting", 0.95),
 ]
 
@@ -153,6 +169,10 @@ class Intent:
     def is_search(self) -> bool:
         return self.name == "search"
 
+    @property
+    def is_policy(self) -> bool:
+        return self.name == "policy_question"
+
 
 # ── 子 Agent ──────────────────────────────────────────────────────────
 
@@ -167,19 +187,25 @@ class SearchAgent:
         if SKILLS_PATH.exists():
             with open(SKILLS_PATH, encoding="utf-8") as f:
                 self._skills = json.load(f)
-        if DEMO_PATH.exists():
-            with open(DEMO_PATH, encoding="utf-8") as f:
-                demos = json.load(f)
+        if PRE_ANALYZED_PATH.exists():
+            with open(PRE_ANALYZED_PATH, encoding="utf-8") as f:
+                samples = json.load(f)
                 seen = {s["id"] for s in self._skills}
-                for d in demos:
-                    if d["id"] not in seen:
+                for s in samples:
+                    if s["id"] not in seen:
                         self._skills.append({
-                            "id": d["id"],
-                            "title": d.get("title", ""),
+                            "id": s["id"],
+                            "title": s.get("title", ""),
                             "description": "",
-                            "steps": d.get("steps", []),
-                            "video_url": d.get("video_url", ""),
+                            "steps": s.get("steps", []),
+                            "video_url": s.get("video_url", ""),
                         })
+        # 仅保留医保相关技能/样本
+        self._skills = [
+            s for s in self._skills
+            if str(s.get("id", "")).startswith(("medi_guide", "medi_sample"))
+            or "医保" in s.get("title", "")
+        ]
 
     def search(self, query: str, top_k: int = 5) -> list[dict]:
         q = query.lower()
@@ -256,7 +282,7 @@ class GuideAgent:
 
     @staticmethod
     def _resolve_rect(skill_id: str, step_index: int) -> dict:
-        # 精确高亮区域映射（来自 medi_guide demo_scenes.dart）
+        # 精确高亮区域映射（来自 medi_guide scenes）
         exact = {
             "medi_guide_001": [
                 {"left": 0.05, "top": 0.38, "width": 0.42, "height": 0.08},
@@ -398,6 +424,7 @@ class AgentOrchestrator:
         self._search_agent = SearchAgent()
         self._guide_agent = GuideAgent()
         self._execution_agent = ExecutionAgent(self._guide_agent)
+        self._policy_agent = get_policy_agent()
         self._router = LLMRouter()
         self._conversations: dict[str, dict] = {}
 
@@ -431,14 +458,16 @@ class AgentOrchestrator:
             return self._handle_execute(state, intent, text)
         if intent.is_medical:
             return self._handle_medical(state, intent, text)
+        if intent.is_policy:
+            return self._handle_policy(state, text)
         elif intent.is_search:
             return self._handle_search(state, text)
         elif intent.name == "greeting":
             return self._tool("show_cards", self._greeting_cards())
         else:
             return self._tool("fallback", {
-                "message": "我理解您的问题是关于医保经办的。您可以：\n1. 直接说出办理事项（如「我要办理异地就医备案」）\n2. 搜索视频教程（如「搜索手机设置教程」）\n3. 点击下方卡片选择要办理的业务",
-                "suggestions": ["我要办理异地就医备案", "如何激活医保电子凭证", "搜索手机设置教程"],
+                "message": "我理解您的问题是关于医保经办的。您可以：\n1. 直接说出办理事项（如「我要办理异地就医备案」）\n2. 咨询政策（如「异地就医备案需要哪些材料」）\n3. 搜索医保经办教程（如「搜索异地就医备案教程」）\n4. 点击下方卡片选择要办理的业务",
+                "suggestions": ["我要办理异地就医备案", "异地就医备案需要哪些材料", "如何激活医保电子凭证", "搜索异地就医备案教程"],
             })
 
     def handle_step_confirm(self, session_id: str) -> list[dict]:
@@ -470,6 +499,11 @@ class AgentOrchestrator:
     def handle_execute_confirm(self, session_id: str) -> list[dict]:
         """用户完成自动执行后，推进到下一步"""
         return self.handle_step_confirm(session_id)
+
+    def get_current_skill_step(self, session_id: str) -> tuple[dict | None, int]:
+        """获取当前会话的技能和步骤索引，供 OCR 截图定位使用。"""
+        state = self._get_or_init(session_id)
+        return state.get("current_skill"), state.get("current_step", 0)
 
     # ── Internal ──
 
@@ -520,6 +554,18 @@ class AgentOrchestrator:
 
         return [self._execution_agent.build_execute_tool_call(skill, step_idx)]
 
+    def _handle_policy(self, state: dict, text: str) -> list[dict]:
+        """政策咨询：调用 PolicyAgent 检索政策库并返回答复。"""
+        try:
+            result = self._policy_agent.answer(text)
+            return self._tool("policy_answer", result)
+        except Exception as e:
+            logger.warning("PolicyAgent 处理失败: %s", e)
+            return self._tool("fallback", {
+                "message": "政策咨询暂时无法处理，请选择具体经办事项查看步骤与政策依据。",
+                "suggestions": ["我要办理异地就医备案", "门诊费用报销政策"],
+            })
+
     def _handle_search(self, state: dict, text: str) -> list[dict]:
         # 提取搜索关键词（去掉"搜索""找""视频"等前缀）
         q = re.sub(r"搜索|找.*?视频|帮我找|有没有", "", text).strip()
@@ -527,7 +573,7 @@ class AgentOrchestrator:
         if not results:
             return self._tool("fallback", {
                 "message": f"没有找到与「{q}」相关的教程。试试其他关键词？",
-                "suggestions": ["异地就医备案", "手机设置教程"],
+                "suggestions": ["异地就医备案", "医保电子凭证激活"],
             })
         items = [{
             "title": r.get("title", ""),

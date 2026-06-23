@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException, Request, File, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from services.ai_service import _demo_analysis
+from services.ai_service import _fallback_analysis
 from infrastructure.logger import get_logger
 
 logger = get_logger(__name__)
@@ -19,8 +19,8 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/api/videos", tags=["videos"])
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-VIDEO_STORE_DIR = PROJECT_ROOT / "backend" / "demo_videos"
-DEMO_RESULTS_FILE = PROJECT_ROOT / "backend" / "data" / "demo_results.json"
+VIDEO_STORE_DIR = PROJECT_ROOT / "backend" / "sample_videos"
+PRE_ANALYZED_RESULTS_FILE = PROJECT_ROOT / "backend" / "data" / "pre_analyzed_results.json"
 ALLOWED_EXTENSIONS = {".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm"}
 
 
@@ -92,25 +92,25 @@ async def import_local_videos(request: Request, body: ImportLocalVideosRequest):
 
 
 
-# ── Pre-computed Demo API ──────────────────────────────────────────
+# ── Pre-computed sample API ──────────────────────────────────────────
 
 
-def _load_demo_results() -> list[dict]:
-    if not DEMO_RESULTS_FILE.exists():
+def _load_pre_analyzed_results() -> list[dict]:
+    if not PRE_ANALYZED_RESULTS_FILE.exists():
         return []
-    with open(DEMO_RESULTS_FILE, "r", encoding="utf-8") as f:
+    with open(PRE_ANALYZED_RESULTS_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def _save_demo_results(results: list[dict]) -> None:
-    DEMO_RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(DEMO_RESULTS_FILE, "w", encoding="utf-8") as f:
+def _save_pre_analyzed_results(results: list[dict]) -> None:
+    PRE_ANALYZED_RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(PRE_ANALYZED_RESULTS_FILE, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 
 
 def _analyze_single_video(video_path: str) -> dict | None:
-    logger.info("Using demo analysis for %s (no real AI call)", os.path.basename(video_path))
-    return _demo_analysis("预分析演示")
+    logger.info("Using fallback analysis for %s (no real AI call)", os.path.basename(video_path))
+    return _fallback_analysis("预分析样本")
 
 
 @router.post("/pre-analyze-all")
@@ -121,7 +121,7 @@ async def pre_analyze_all_videos(request: Request):
         [p for p in VIDEO_STORE_DIR.iterdir() if p.suffix.lower() in ALLOWED_EXTENSIONS]
     )
     if not video_files:
-        raise HTTPException(status_code=400, detail="demo_videos 目录下没有视频文件")
+        raise HTTPException(status_code=400, detail="sample_videos 目录下没有视频文件")
 
     logger.info("=" * 50)
     logger.info("PRE-ANALYZE: starting batch analysis of %d videos", len(video_files))
@@ -148,7 +148,7 @@ async def pre_analyze_all_videos(request: Request):
             })
 
         video_url = _build_url(request, filename)
-        demo_entry = {
+        entry = {
             "id": filename.rsplit(".", 1)[0],
             "title": title,
             "video_filename": filename,
@@ -158,25 +158,25 @@ async def pre_analyze_all_videos(request: Request):
             "app_package": str(analysis.get("app_package", "")),
             "pre_analyzed_at": time.time(),
         }
-        results.append(demo_entry)
+        results.append(entry)
         logger.info("[%d/%d] DONE: title='%s' steps=%d", idx, len(video_files), title, len(steps))
 
-    _save_demo_results(results)
+    _save_pre_analyzed_results(results)
 
-    logger.info("PRE-ANALYZE: complete, saved %d demos to %s", len(results), DEMO_RESULTS_FILE)
-    return {"ok": True, "count": len(results), "demos": results}
-
-
-@router.get("/demos")
-async def list_demos():
-    demos = _load_demo_results()
-    return {"demos": demos}
+    logger.info("PRE-ANALYZE: complete, saved %d samples to %s", len(results), PRE_ANALYZED_RESULTS_FILE)
+    return {"ok": True, "count": len(results), "samples": results}
 
 
-@router.get("/demos/{demo_id}")
-async def get_demo(demo_id: str):
-    demos = _load_demo_results()
-    for demo in demos:
-        if demo.get("id") == demo_id:
-            return demo
-    raise HTTPException(status_code=404, detail="演示数据不存在")
+@router.get("/pre-analyzed")
+async def list_pre_analyzed():
+    samples = _load_pre_analyzed_results()
+    return {"samples": samples}
+
+
+@router.get("/pre-analyzed/{sample_id}")
+async def get_pre_analyzed(sample_id: str):
+    samples = _load_pre_analyzed_results()
+    for sample in samples:
+        if sample.get("id") == sample_id:
+            return sample
+    raise HTTPException(status_code=404, detail="预分析数据不存在")

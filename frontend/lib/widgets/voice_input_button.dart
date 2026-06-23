@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 class VoiceInputButton extends StatelessWidget {
   final bool isActive;
@@ -12,7 +13,7 @@ class VoiceInputButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive ? Colors.red : const Color(0xFF667EEA);
+    final color = isActive ? Colors.red : AppColors.primary;
 
     return GestureDetector(
       onTap: onToggle,

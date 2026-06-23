@@ -30,7 +30,7 @@ from routers import tutorial_router, chat_router, monitor_router, skill_router, 
 load_dotenv()
 
 logger = get_logger(__name__)
-VIDEO_STORE_DIR = Path(__file__).resolve().parent / "demo_videos"
+VIDEO_STORE_DIR = Path(__file__).resolve().parent / "sample_videos"
 
 limiter = Limiter(key_func=get_remote_address, default_limits=[settings.rate_limit])
 
@@ -41,7 +41,7 @@ async def lifespan(app: FastAPI):
     get_log_capture()
     VIDEO_STORE_DIR.mkdir(parents=True, exist_ok=True)
     logger.info("=" * 50)
-    logger.info("AI Tutorial Backend v2.0.0 starting...")
+    logger.info("MediGuide Backend v2.0.0 starting...")
     app.state.session_manager = SessionManager()
     app.state.ocr_service = None
     logger.info("SessionManager initialized")
@@ -51,11 +51,11 @@ async def lifespan(app: FastAPI):
     _asyncio.create_task(_preload_ocr())
 
     yield
-    logger.info("AI Tutorial Backend shutting down")
+    logger.info("MediGuide Backend shutting down")
 
 
 app = FastAPI(
-    title="AI Tutorial Backend",
+    title="MediGuide Backend",
     version="2.0.0",
     lifespan=lifespan,
     max_request_body_size=500 * 1024 * 1024,
@@ -121,7 +121,7 @@ else:
     @app.get("/")
     async def root():
         return {
-            "service": "AI Tutorial Backend",
+            "service": "MediGuide Backend",
             "version": "2.0.0",
             "status": "running",
         }

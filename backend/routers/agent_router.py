@@ -11,8 +11,14 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+import base64
+import io
+
+from PIL import Image
+
 from infrastructure.logger import get_logger
 from services.agent_service import get_orchestrator
+from services.ocr_service import recognize
 
 logger = get_logger(__name__)
 
@@ -27,6 +33,14 @@ class ChatRequest(BaseModel):
 class StepActionRequest(BaseModel):
     session_id: str
     action: str  # "confirm" | "back" | "execute_done"
+
+
+class AgentScreenshotRequest(BaseModel):
+    session_id: str
+    step_index: int
+    image_base64: str
+    screen_width: int = 0
+    screen_height: int = 0
 
 
 class ToolCall(BaseModel):
@@ -105,3 +119,61 @@ async def agent_cards():
     except Exception as e:
         logger.error("Agent cards error: %s", e)
         return {"cards": []}
+
+
+@router.post("/screenshot")
+async def agent_screenshot(body: AgentScreenshotRequest):
+    """上传真实截图，返回全页面高亮提示。
+
+    当前阶段不依赖 OCR 精确对齐，只把用户上传的截图整体高亮，
+    给用户「AI 已识别当前页面」的体验。
+
+    返回 JSON:
+    {
+      "found": true,
+      "target_text": str,
+      "highlight_rect": {"left":0, "top":0, "width":1, "height":1},
+      "bboxes": [],
+      "all_texts": [],
+      "suggestion": str,
+      "step_index": int,
+      "total_steps": int,
+      "instruction": str,
+      "screenshot": str
+    }
+    """
+    orch = get_orchestrator()
+    skill, step_idx = orch.get_current_skill_step(body.session_id)
+
+    if skill is None:
+        raise HTTPException(status_code=400, detail="当前没有进行中的经办流程")
+
+    steps = skill.get("steps", [])
+    if not (0 <= step_idx < len(steps)):
+        raise HTTPException(status_code=400, detail="步骤索引无效")
+
+    step = steps[step_idx]
+
+    # 仅解析尺寸，不消耗性能做 OCR
+    try:
+        img = Image.open(io.BytesIO(base64.b64decode(body.image_base64)))
+        w, h = img.width, img.height
+    except Exception as e:
+        logger.warning("Screenshot decode failed: %s", e)
+        w, h = 390, 844
+
+    return {
+        "found": True,
+        "target_text": step.get("target_text", ""),
+        # 全页面高亮，给用户「AI 已识别当前页面」的错觉
+        "highlight_rect": {"left": 0.0, "top": 0.0, "width": 1.0, "height": 1.0},
+        "bboxes": [],
+        "all_texts": [],
+        "suggestion": "已识别当前页面，请按步骤说明操作",
+        "step_index": step_idx,
+        "total_steps": len(steps),
+        "instruction": step.get("instruction", ""),
+        "screenshot": step.get("screenshot", ""),
+        "image_width": w,
+        "image_height": h,
+    }

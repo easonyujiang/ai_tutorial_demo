@@ -10,6 +10,7 @@ import 'skill_library_page.dart';
 import 'tutorial_player_page.dart';
 import 'agent_chat_page.dart';
 import 'workflow_dashboard_page.dart';
+import '../theme/app_colors.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -134,7 +135,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1A),
+      backgroundColor: AppColors.scaffoldBg,
       drawer: _buildDrawer(context),
       body: Consumer<AppUiController>(
         builder: (_, uiCtrl, child) {
@@ -160,12 +161,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     return Drawer(
       width: 260,
       child: Container(
-        color: const Color(0xFF12122A),
+        color: AppColors.cardBg,
         child: SafeArea(
           child: Column(
             children: [
               _buildDrawerHeader(),
-              const Divider(color: Color(0xFF2A2A4A), height: 1),
+              const Divider(color: AppColors.border, height: 1),
               _buildNavItem(
                 icon: Icons.assistant,
                 label: '智能助手',
@@ -207,9 +208,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 },
               ),
               const Spacer(),
-              const Divider(color: Color(0xFF2A2A4A), height: 1),
+              const Divider(color: AppColors.border, height: 1),
               _buildInfoSection(perms),
-              _buildModeSection(uiCtrl),
               _buildPermissionSection(perms),
               const SizedBox(height: 12),
             ],
@@ -229,7 +229,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             height: 44,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                colors: [AppColors.primary, AppColors.accentPurple],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -241,8 +241,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('AI 教程助手', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-              Text('v2.0.0', style: TextStyle(color: Color(0xFF6A6A9A), fontSize: 12)),
+              Text('医路通 MediGuide', style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w700)),
+              Text('v2.0.0', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             ],
           ),
         ],
@@ -263,18 +263,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF667EEA).withAlpha(30) : null,
+          color: isSelected ? AppColors.primary.withAlpha(30) : null,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
-            Icon(icon, color: isSelected ? const Color(0xFF667EEA) : const Color(0xFF6A6A9A), size: 22),
+            Icon(icon, color: isSelected ? AppColors.primary : AppColors.textSecondary, size: 22),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400)),
-                Text(subtitle, style: const TextStyle(color: Color(0xFF5A5A8A), fontSize: 11)),
+                Text(label, style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400)),
+                Text(subtitle, style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
               ],
             ),
           ],
@@ -289,35 +289,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('说明', style: TextStyle(color: Color(0xFF8A8AB0), fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1)),
+          const Text('说明', style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1)),
           const SizedBox(height: 8),
           const Text(
-            '粘贴视频链接，AI 自动分析关键帧并生成分步操作教程。支持抖音、B站、YouTube。',
-            style: TextStyle(color: Color(0xFF6A6A9A), fontSize: 12, height: 1.5),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModeSection(AppUiController uiCtrl) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      child: Row(
-        children: [
-          const Text('模式', style: TextStyle(color: Color(0xFF8A8AB0), fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1)),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-            decoration: BoxDecoration(
-              color: uiCtrl.isDemoMode ? const Color(0xFFF97316).withAlpha(25) : const Color(0xFF22C55E).withAlpha(25),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: uiCtrl.isDemoMode ? const Color(0xFFF97316).withAlpha(60) : const Color(0xFF22C55E).withAlpha(60)),
-            ),
-            child: Text(
-              uiCtrl.isDemoMode ? '演示' : '在线',
-              style: TextStyle(color: uiCtrl.isDemoMode ? const Color(0xFFF97316) : const Color(0xFF22C55E), fontSize: 11, fontWeight: FontWeight.w600),
-            ),
+            '医保经办智能引导助手，支持异地就医备案、医保电子凭证激活、门诊报销等场景。',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.5),
           ),
         ],
       ),
@@ -330,10 +306,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('权限状态', style: TextStyle(color: Color(0xFF8A8AB0), fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1)),
+          const Text('权限状态', style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1)),
           const SizedBox(height: 8),
           if (perms.checking)
-            const Row(children: [SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFF6A6A9A))), SizedBox(width: 8), Text('检测中...', style: TextStyle(color: Color(0xFF6A6A9A), fontSize: 12))])
+            const Row(children: [SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.textSecondary)), SizedBox(width: 8), Text('检测中...', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))])
           else ...[
             _permRow('悬浮窗', perms.overlayGranted),
             const SizedBox(height: 6),
@@ -349,7 +325,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       children: [
         Icon(granted ? Icons.check_circle : Icons.cancel, size: 14, color: granted ? const Color(0xFF22C55E) : const Color(0xFFEF4444)),
         const SizedBox(width: 8),
-        Text(label, style: const TextStyle(color: Color(0xFF8A8AB0), fontSize: 12)),
+        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         const Spacer(),
         Text(granted ? '已授权' : '未授权', style: TextStyle(color: granted ? const Color(0xFF22C55E) : const Color(0xFFEF4444), fontSize: 11)),
       ],

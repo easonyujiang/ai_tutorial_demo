@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/tutorial.dart';
 import '../widgets/phone_screenshot.dart';
+import '../theme/app_colors.dart';
 
 /// 全屏教程引导播放器 — 移动端 Web 优化
 ///
@@ -130,7 +131,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
     final isCompact = screenW < 360;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 12, vertical: 4),
-      color: const Color(0xFF12122A),
+      color: AppColors.cardBg,
       child: Row(
         children: [
           Material(
@@ -140,7 +141,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
               onTap: () => Navigator.of(context).pop(),
               child: const Padding(
                 padding: EdgeInsets.all(8),
-                child: Icon(Icons.close, color: Colors.white70, size: 20),
+                child: Icon(Icons.close, color: AppColors.textSecondary, size: 20),
               ),
             ),
           ),
@@ -152,12 +153,12 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
               children: [
                 Text(
                   _tutorial.title,
-                  style: TextStyle(color: Colors.white, fontSize: isCompact ? 13 : 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: isCompact ? 13 : 14, fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   '步骤 ${_currentIndex + 1} / ${_tutorial.steps.length}',
-                  style: const TextStyle(color: Color(0xFF8A8AB0), fontSize: 11),
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                 ),
               ],
             ),
@@ -170,7 +171,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
               width: i == _currentIndex ? 12 : 5,
               height: 5,
               decoration: BoxDecoration(
-                color: i <= _currentIndex ? const Color(0xFF667EEA) : const Color(0xFF2A2A4A),
+                color: i <= _currentIndex ? AppColors.primary : AppColors.border,
                 borderRadius: BorderRadius.circular(3),
               ),
             )),
@@ -184,14 +185,14 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
     final isCompact = screenW < 360;
     return Container(
       padding: EdgeInsets.fromLTRB(isCompact ? 10 : 16, 8, isCompact ? 10 : 16, 10),
-      color: const Color(0xFF12122A),
+      color: AppColors.cardBg,
       child: Row(
         children: [
           OutlinedButton(
             onPressed: _goBack,
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF8A8AB0),
-              side: const BorderSide(color: Color(0xFF2A2A4A)),
+              foregroundColor: AppColors.textSecondary,
+              side: const BorderSide(color: AppColors.border),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               minimumSize: Size(isCompact ? 60 : 72, 44),
               padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 14),
@@ -210,7 +211,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
             child: FilledButton(
               onPressed: _advance,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF667EEA),
+                backgroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 minimumSize: const Size(0, 46),
               ),
@@ -233,7 +234,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
     final screenW = MediaQuery.of(context).size.width;
     final isCompact = screenW < 360;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1A),
+      backgroundColor: AppColors.scaffoldBg,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -244,29 +245,29 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
                 Container(
                   width: 72, height: 72,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFF667EEA), Color(0xFF22C55E)]),
+                    gradient: const LinearGradient(colors: [AppColors.primary, Color(0xFF22C55E)]),
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: const Icon(Icons.check, color: Colors.white, size: 36),
                 ),
                 const SizedBox(height: 20),
                 Text('「${_tutorial.title}」完成',
-                    style: TextStyle(color: Colors.white, fontSize: isCompact ? 17 : 20, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: AppColors.textPrimary, fontSize: isCompact ? 17 : 20, fontWeight: FontWeight.w700),
                     textAlign: TextAlign.center),
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1A1A35),
+                    color: AppColors.cardBg,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF2A2A4A)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     children: [
                       _summaryRow('审核周期', '15 个工作日'),
-                      const Divider(color: Color(0xFF2A2A4A), height: 20),
+                      const Divider(color: AppColors.border, height: 20),
                       _summaryRow('预计到账', '审核通过后 3-5 个工作日'),
-                      const Divider(color: Color(0xFF2A2A4A), height: 20),
+                      const Divider(color: AppColors.border, height: 20),
                       _summaryRow('完成步骤', '${_tutorial.steps.length} 步'),
                     ],
                   ),
@@ -287,7 +288,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(widget.policyBasis!,
-                              style: const TextStyle(color: Color(0xFF8A8AB0), fontSize: 11, height: 1.4)),
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4)),
                         ),
                       ],
                     ),
@@ -300,7 +301,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF667EEA),
+                      backgroundColor: AppColors.primary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     child: const Text('返回首页', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
@@ -318,8 +319,8 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFF8A8AB0), fontSize: 13)),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+        Text(value, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -352,27 +353,47 @@ class _CutoutOverlay extends StatelessWidget {
 
         return Stack(
           children: [
-            // 四块遮罩（非可点击）
-            Positioned(top: 0, left: 0, right: 0, height: r.top,
-                child: Container(color: const Color(0x80FFFFFF))),
-            Positioned(top: r.bottom, left: 0, right: 0, bottom: 0,
-                child: Container(color: const Color(0x80FFFFFF))),
-            Positioned(top: r.top, bottom: r.bottom, left: 0, width: r.left,
-                child: Container(color: const Color(0x80FFFFFF))),
-            Positioned(top: r.top, bottom: r.bottom, right: 0, width: w - r.right,
-                child: Container(color: const Color(0x80FFFFFF))),
+            // 四块遮罩（非可点击），带平滑位移动画
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
+              top: 0, left: 0, right: 0, height: r.top,
+              child: Container(color: const Color(0x80FFFFFF)),
+            ),
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
+              top: r.bottom, left: 0, right: 0, bottom: 0,
+              child: Container(color: const Color(0x80FFFFFF)),
+            ),
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
+              top: r.top, bottom: r.bottom, left: 0, width: r.left,
+              child: Container(color: const Color(0x80FFFFFF)),
+            ),
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
+              top: r.top, bottom: r.bottom, right: 0, width: w - r.right,
+              child: Container(color: const Color(0x80FFFFFF)),
+            ),
             // 高亮边框
-            Positioned.fromRect(
+            AnimatedPositioned.fromRect(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
               rect: r,
               child: Container(
                 decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFF1A73E8), width: 2.5),
+                  border: Border.all(color: AppColors.primary, width: 2.5),
                   borderRadius: BorderRadius.circular(6),
                 ),
               ),
             ),
             // 仅高亮区域可点击
-            Positioned.fromRect(
+            AnimatedPositioned.fromRect(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
               rect: touchR,
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -422,7 +443,7 @@ class _PolicyBubble extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.all(isCompact ? 12 : 14),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A73E8),
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(14),
             boxShadow: [BoxShadow(color: Colors.black.withAlpha(40), blurRadius: 10, offset: const Offset(0, 4))],
           ),
