@@ -101,7 +101,9 @@ class TutorialStep {
   }
 
   factory TutorialStep.fromJson(Map<String, dynamic> json) {
-    final rect = (json['rect'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final rect = (json['rect'] as Map?)?.cast<String, dynamic>() ??
+        (json['highlight_rect'] as Map?)?.cast<String, dynamic>() ??
+        const {};
     final index = json['index'] as int? ?? 0;
     return TutorialStep(
       index: index,

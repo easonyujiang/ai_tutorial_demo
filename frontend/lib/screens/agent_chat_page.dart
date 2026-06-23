@@ -1,10 +1,15 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../config.dart';
+import '../models/tutorial.dart';
 import '../services/overlay_service.dart';
 import '../services/tutorial_service.dart';
 import '../services/voice_service.dart';
+import 'tutorial_player_page.dart';
 
 /// Agent 对话首页 — 默认首页
 ///
@@ -134,21 +139,63 @@ class _AgentChatPageState extends State<AgentChatPage> {
     }
   }
 
-  void _applyToolCalls(List calls) {
+  void _applyToolCalls(List calls) async {
     if (calls.isEmpty) return;
     final parsed = calls.map((c) {
       final cm = c as Map<String, dynamic>;
       return _ToolCallData.fromJson(cm);
     }).toList();
-    // show_step / start_guide / execute_step → 内嵌播放器
+
+    // show_step / start_guide / execute_step → 全屏截图播放器
     for (final tc in parsed) {
       if (tc.tool == 'show_step' || tc.tool == 'start_guide' || tc.tool == 'execute_step') {
-        _add(_ChatItem(role: 'agent', toolCalls: [tc], isInlineGuide: true));
+        final confirmed = await _pushFullscreenGuide(tc);
+        if (confirmed == true) {
+          await _onStepConfirm();
+        }
       } else {
         _add(_ChatItem(role: 'agent', toolCalls: [tc]));
       }
     }
     _speakToolCalls(parsed);
+  }
+
+  Future<bool?> _pushFullscreenGuide(_ToolCallData tc) async {
+    final p = tc.params;
+    final stepIndex = (p['step_index'] as num?)?.toInt() ?? 0;
+    final totalSteps = (p['total_steps'] as num?)?.toInt() ?? 1;
+    final rect = (p['highlight_rect'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final tutorial = Tutorial(
+      id: p['skill_id'] as String? ?? 'demo',
+      title: p['title'] as String? ?? '医保经办引导',
+      policyBasis: p['policy_basis'] as String? ?? '',
+      steps: [
+        TutorialStep(
+          index: stepIndex,
+          instruction: p['instruction'] as String? ?? '',
+          targetText: p['target_text'] as String? ?? '',
+          pageDescription: p['page_description'] as String? ?? '',
+          screenshot: p['screenshot'] as String? ?? '',
+          relativeRect: Rect.fromLTWH(
+            ((rect['left'] as num?)?.toDouble() ?? 0.1),
+            ((rect['top'] as num?)?.toDouble() ?? 0.2),
+            ((rect['width'] as num?)?.toDouble() ?? 0.8),
+            ((rect['height'] as num?)?.toDouble() ?? 0.08),
+          ),
+        ),
+      ],
+    );
+
+    if (!mounted) return null;
+    return Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => TutorialPlayerPage(
+          tutorial: tutorial,
+          policyBasis: tutorial.policyBasis.isNotEmpty ? tutorial.policyBasis : null,
+          stepMode: true,
+        ),
+      ),
+    );
   }
 
   void _add(_ChatItem item) {

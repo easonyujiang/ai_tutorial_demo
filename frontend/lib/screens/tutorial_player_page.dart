@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/tutorial.dart';
 import '../widgets/phone_screenshot.dart';
 
@@ -10,8 +11,14 @@ import '../widgets/phone_screenshot.dart';
 class TutorialPlayerPage extends StatefulWidget {
   final Tutorial tutorial;
   final String? policyBasis;
+  final bool stepMode;
 
-  const TutorialPlayerPage({super.key, required this.tutorial, this.policyBasis});
+  const TutorialPlayerPage({
+    super.key,
+    required this.tutorial,
+    this.policyBasis,
+    this.stepMode = false,
+  });
 
   @override
   State<TutorialPlayerPage> createState() => _TutorialPlayerPageState();
@@ -33,6 +40,10 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
   bool get _isLastStep => _currentIndex >= _tutorial.steps.length - 1;
 
   void _advance() {
+    if (widget.stepMode) {
+      Navigator.of(context).pop(true);
+      return;
+    }
     if (_isLastStep) {
       setState(() => _showSummary = true);
       return;
@@ -44,6 +55,10 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
   }
 
   void _goBack() {
+    if (widget.stepMode) {
+      Navigator.of(context).pop(false);
+      return;
+    }
     if (_currentIndex <= 0) {
       Navigator.of(context).pop();
       return;
@@ -61,7 +76,6 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
     final step = _currentStep;
     final screenW = MediaQuery.of(context).size.width;
 
-    // Use full width on mobile; phone ratio 390:844
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -69,30 +83,27 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
           children: [
             _buildTopBar(screenW),
             Expanded(
-              child: Center(
-                child: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    // Fill full width on mobile, keep phone ratio
-                    final phoneW = constraints.maxWidth;
-                    final phoneH = (phoneW * 844 / 390).clamp(0.0, constraints.maxHeight);
-                    return SizedBox(
+              child: LayoutBuilder(
+                builder: (ctx, constraints) {
+                  final phoneW = constraints.maxWidth;
+                  final phoneH = (phoneW * 844 / 390).clamp(0.0, constraints.maxHeight);
+                  return Center(
+                    child: SizedBox(
                       width: phoneW,
                       height: phoneH,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          // 真实截图背景
                           PhoneScreenshot(
                             pageDescription: step.pageDescription,
                             targetText: step.targetText,
                             screenshot: step.screenshot,
+                            edgeToEdge: true,
                           ),
-                          // 遮罩 + 高亮（可点击推进）
-                          GestureDetector(
-                            onTap: _advance,
-                            child: _CutoutOverlay(targetText: step.targetText),
+                          _CutoutOverlay(
+                            relativeRect: step.relativeRect,
+                            onAdvance: _advance,
                           ),
-                          // 底部气泡
                           _PolicyBubble(
                             step: step,
                             screenW: phoneW,
@@ -103,9 +114,9 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
                           ),
                         ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
             ),
             _buildBottomNav(screenW),
@@ -287,7 +298,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
                   width: double.infinity,
                   height: 48,
                   child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF667EEA),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -314,28 +325,34 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
   }
 }
 
-// ── 遮罩组件（可点击推进） ───────────────────────────────────────────
+// ── 遮罩组件（仅高亮区域可点击推进） ───────────────────────────────────
 
 class _CutoutOverlay extends StatelessWidget {
-  final String targetText;
-  const _CutoutOverlay({required this.targetText});
+  final Rect relativeRect;
+  final VoidCallback onAdvance;
+
+  const _CutoutOverlay({required this.relativeRect, required this.onAdvance});
 
   @override
   Widget build(BuildContext context) {
-    final targetRect = _resolveTargetRect();
     return LayoutBuilder(
       builder: (ctx, constraints) {
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
         final r = Rect.fromLTWH(
-          targetRect.left * w,
-          targetRect.top * h,
-          (targetRect.right - targetRect.left) * w,
-          (targetRect.bottom - targetRect.top) * h,
+          relativeRect.left * w,
+          relativeRect.top * h,
+          relativeRect.width * w,
+          relativeRect.height * h,
         );
+
+        // 最小触摸热区 44×44 逻辑像素
+        final touchPadding = 22.0;
+        final touchR = r.inflate(touchPadding).intersect(Rect.fromLTWH(0, 0, w, h));
+
         return Stack(
           children: [
-            // 四块遮罩
+            // 四块遮罩（非可点击）
             Positioned(top: 0, left: 0, right: 0, height: r.top,
                 child: Container(color: const Color(0x80FFFFFF))),
             Positioned(top: r.bottom, left: 0, right: 0, bottom: 0,
@@ -354,33 +371,22 @@ class _CutoutOverlay extends StatelessWidget {
                 ),
               ),
             ),
+            // 仅高亮区域可点击
+            Positioned.fromRect(
+              rect: touchR,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  onAdvance();
+                },
+                child: Container(color: Colors.transparent),
+              ),
+            ),
           ],
         );
       },
     );
-  }
-
-  RelativeRect _resolveTargetRect() {
-    final t = targetText;
-    if (t.contains('异地就医') || t == '异地就医') return RelativeRect.fromLTRB(0.05, 0.34, 0.43, 0.40);
-    if (t.contains('快速备案') || t == '快速备案') return RelativeRect.fromLTRB(0.15, 0.28, 0.75, 0.34);
-    if (t.contains('提交') && t.contains('登记')) return RelativeRect.fromLTRB(0.15, 0.62, 0.75, 0.69);
-    if (t == '提交') return RelativeRect.fromLTRB(0.15, 0.78, 0.75, 0.85);
-    if (t.contains('确认提交') || t == '确认提交') return RelativeRect.fromLTRB(0.15, 0.82, 0.85, 0.90);
-    if (t.contains('确认绑定') || t == '确认绑定') return RelativeRect.fromLTRB(0.15, 0.82, 0.85, 0.90);
-    if (t.contains('医保电子凭证') || t == '医保电子凭证') return RelativeRect.fromLTRB(0.08, 0.12, 0.70, 0.20);
-    if (t.contains('立即激活') || t == '立即激活') return RelativeRect.fromLTRB(0.20, 0.72, 0.80, 0.80);
-    if (t == '确认') return RelativeRect.fromLTRB(0.20, 0.80, 0.80, 0.88);
-    if (t.contains('门诊费用') || t.contains('门诊报销')) return RelativeRect.fromLTRB(0.08, 0.38, 0.65, 0.43);
-    if (t.contains('参保登记') || t == '参保登记') return RelativeRect.fromLTRB(0.08, 0.50, 0.50, 0.55);
-    if (t.contains('参保类型')) return RelativeRect.fromLTRB(0.10, 0.24, 0.75, 0.30);
-    if (t.contains('提交申请')) return RelativeRect.fromLTRB(0.15, 0.78, 0.75, 0.85);
-    if (t.contains('药品目录') || t == '药品目录查询') return RelativeRect.fromLTRB(0.08, 0.45, 0.56, 0.50);
-    if (t.contains('亲情账户') || t == '亲情账户') return RelativeRect.fromLTRB(0.06, 0.55, 0.44, 0.60);
-    if (t.contains('添加家庭') || t == '添加家庭成员') return RelativeRect.fromLTRB(0.15, 0.22, 0.85, 0.28);
-    if (t.contains('费用明细')) return RelativeRect.fromLTRB(0.10, 0.45, 0.60, 0.50);
-    if (t == '详情') return RelativeRect.fromLTRB(0.78, 0.22, 0.92, 0.27);
-    return RelativeRect.fromLTRB(0.10, 0.45, 0.65, 0.52);
   }
 }
 

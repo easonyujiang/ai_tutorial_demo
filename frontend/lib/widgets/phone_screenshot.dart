@@ -9,6 +9,7 @@ class PhoneScreenshot extends StatelessWidget {
   final String? screenshot;
   final String? policyBasis;
   final bool showPolicy;
+  final bool edgeToEdge;
 
   const PhoneScreenshot({
     super.key,
@@ -17,6 +18,7 @@ class PhoneScreenshot extends StatelessWidget {
     this.screenshot,
     this.policyBasis,
     this.showPolicy = false,
+    this.edgeToEdge = false,
   });
 
   static Uri? screenshotUri(String? filename) {
@@ -29,7 +31,11 @@ class PhoneScreenshot extends StatelessWidget {
   Widget build(BuildContext context) {
     final uri = screenshotUri(screenshot);
     if (uri != null) {
-      return _RealScreenshot(uri: uri, pageDescription: pageDescription);
+      return _RealScreenshot(
+        uri: uri,
+        pageDescription: pageDescription,
+        edgeToEdge: edgeToEdge,
+      );
     }
     // 降级：无截图时渲染一段说明文字
     return _FallbackScreen(pageDescription: pageDescription, targetText: targetText);
@@ -39,57 +45,67 @@ class PhoneScreenshot extends StatelessWidget {
 class _RealScreenshot extends StatelessWidget {
   final Uri uri;
   final String pageDescription;
+  final bool edgeToEdge;
 
-  const _RealScreenshot({required this.uri, required this.pageDescription});
+  const _RealScreenshot({
+    required this.uri,
+    required this.pageDescription,
+    this.edgeToEdge = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final image = Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.network(
+          uri.toString(),
+          fit: BoxFit.cover,
+          errorBuilder: (ctx, err, stack) => _FallbackScreen(
+            pageDescription: '$pageDescription\n(图片加载中...)',
+            targetText: '',
+          ),
+          loadingBuilder: (ctx, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return Container(
+              color: const Color(0xFFF1F5F9),
+              child: Center(
+                child: CircularProgressIndicator(
+                  value: loadingProgress.expectedTotalBytes != null
+                      ? loadingProgress.cumulativeBytesLoaded /
+                          loadingProgress.expectedTotalBytes!
+                      : null,
+                  color: const Color(0xFF1A73E8),
+                ),
+              ),
+            );
+          },
+        ),
+        // 底部半透明页面名
+        Positioned(
+          top: 6,
+          left: 6,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: Colors.black54,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              pageDescription,
+              style: const TextStyle(color: Colors.white70, fontSize: 10),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (edgeToEdge) {
+      return image;
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            uri.toString(),
-            fit: BoxFit.cover,
-            errorBuilder: (ctx, err, stack) => _FallbackScreen(
-              pageDescription: '$pageDescription\n(图片加载中...)',
-              targetText: '',
-            ),
-            loadingBuilder: (ctx, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return Container(
-                color: const Color(0xFFF1F5F9),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    value: loadingProgress.expectedTotalBytes != null
-                        ? loadingProgress.cumulativeBytesLoaded /
-                            loadingProgress.expectedTotalBytes!
-                        : null,
-                    color: const Color(0xFF1A73E8),
-                  ),
-                ),
-              );
-            },
-          ),
-          // 底部半透明页面名
-          Positioned(
-            top: 6,
-            left: 6,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                pageDescription,
-                style: const TextStyle(color: Colors.white70, fontSize: 10),
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: image,
     );
   }
 }
