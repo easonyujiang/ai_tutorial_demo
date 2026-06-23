@@ -4,6 +4,7 @@ import '../controllers/voice_controller.dart';
 import '../models/chat_message.dart';
 import '../models/tutorial.dart';
 import 'voice_input_button.dart';
+import '../theme/app_colors.dart';
 
 class ChatPanel extends StatefulWidget {
   final ChatController chatController;
@@ -85,7 +86,7 @@ class _ChatPanelState extends State<ChatPanel> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+          colors: [AppColors.primary, AppColors.accentPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -110,7 +111,7 @@ class _ChatPanelState extends State<ChatPanel> {
             child: Text(
               'AI 教程助手',
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -150,7 +151,7 @@ class _ChatPanelState extends State<ChatPanel> {
                   borderSide: BorderSide.none,
                 ),
                 filled: true,
-                fillColor: const Color(0xFFF5F5F5),
+                fillColor: AppColors.inputBg,
               ),
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _analyze(chat, voice),
@@ -179,7 +180,7 @@ class _ChatPanelState extends State<ChatPanel> {
           ),
           const SizedBox(width: 4),
           IconButton(
-            icon: const Icon(Icons.send, size: 20, color: Color(0xFF667EEA)),
+            icon: const Icon(Icons.send, size: 20, color: AppColors.primary),
             onPressed: () => _analyze(chat, voice),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
@@ -259,7 +260,7 @@ class _MessageBubbleState extends State<_MessageBubble> {
     final isSystem = message.sender == MessageSender.system;
     final bg = isSystem
         ? const Color(0xFFF0F0F0)
-        : (isUser ? const Color(0xFF667EEA) : const Color(0xFFF0F0F0));
+        : (isUser ? AppColors.primary : const Color(0xFFF0F0F0));
     final fg = isSystem
         ? const Color(0xFF666666)
         : (isUser ? Colors.white : const Color(0xFF333333));
@@ -377,7 +378,7 @@ class _MessageBubbleState extends State<_MessageBubble> {
             child: FilledButton(
               onPressed: widget.onStartTutorial,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF667EEA),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -397,12 +398,12 @@ class _AvatarIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = sender == MessageSender.user ? Icons.person : Icons.smart_toy;
-    final bg = sender == MessageSender.user ? const Color(0xFFEAF0FF) : const Color(0xFFF5F5F5);
+    final bg = sender == MessageSender.user ? const Color(0xFFEAF0FF) : AppColors.inputBg;
     return Container(
       width: 28,
       height: 28,
       decoration: BoxDecoration(shape: BoxShape.circle, color: bg),
-      child: Icon(icon, size: 16, color: const Color(0xFF667EEA)),
+      child: Icon(icon, size: 16, color: AppColors.primary),
     );
   }
 }

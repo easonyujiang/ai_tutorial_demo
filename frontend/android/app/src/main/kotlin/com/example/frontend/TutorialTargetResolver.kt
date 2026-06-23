@@ -18,7 +18,7 @@ object TutorialTargetResolver {
         return buildSettingsIntent()
     }
 
-    private fun buildAppIntent(
+    fun buildAppIntent(
         context: Context,
         packageName: String,
         activityClassName: String?

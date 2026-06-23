@@ -1,11 +1,11 @@
 {
-    "name": "frontend",
-    "short_name": "frontend",
+    "name": "医路通 MediGuide",
+    "short_name": "医路通",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#12122A",
+    "theme_color": "#12122A",
+    "description": "医保经办智能引导助手",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

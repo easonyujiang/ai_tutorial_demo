@@ -7,6 +7,7 @@
 - `AgentOrchestrator` — 主协调器，意图识别 + 路由分发
 - `SearchAgent` — 搜索技能库中的视频教程和文档
 - `GuideAgent` — 6 条医保经办场景的分步引导
+- `PolicyAgent` — 医保政策知识库问答（新增）
 - 前端 `AgentChatPage` — 对话式 UI，tool_call 驱动渲染
 
 ## 常用命令
@@ -68,8 +69,9 @@ ai-workflow-bot-stop.sh                                             # 停止飞�
 - **前端**: Flutter Web (CanvasKit) — `AgentChatPage` 为默认对话首页，`TutorialPlayerPage` 播放器加载真实截图
 - **后端**: FastAPI — `agent_router.py`（对话 API + 步骤 API）、`skill_router.py`（技能库 CRUD）
 - **多 Agent**: `AgentOrchestrator` (意图识别→路由) + `SearchAgent` (搜索技能) + `GuideAgent` (分步引导)
-- **数据**: `skills.json`（7 个技能，含 6 个医保场景 + 22 张 screenshot 引用），`demo_results.json`（4 个预分析视频）
-- **截图**: `static/assets/screenshots/` — 22 张压缩医保 App 截图 (16-56KB each)
+- **数据**: `skills.json`（6 个纯医保技能 + 22 张 screenshot 引用），`pre_analyzed_results.json`（预分析样本视频）
+- **截图**: `static/assets/screenshots/` — 22 张压缩医保 App 截图
+- **前端主题**: 浅色政务风（背景 `#F5F7FA`，卡片白色，主色 `#1A73E8`）
 - **部署**: Nginx 反向代理 → `:8000` 后端 + `/assets/` 静态文件，HTTPS
 
 ## 移动端适配规则
@@ -81,7 +83,7 @@ ai-workflow-bot-stop.sh                                             # 停止飞�
 
 ## 用户偏好
 - 中文注释和 UI 文案
-- 暗色背景 (#0F0F1A) + 蓝紫渐变主色调 (#667EEA, #764BA2)
+- 浅色政务风背景 + 政务蓝主色 (`#1A73E8`)
 - 医保场景蓝白政务风 (#1A73E8, #E8F4FD)
 - 提交信息格式: `类型: 简短描述`（如 `fix:`, `feat:`, `refactor:`）
 - 偏好一键构建部署，不要分步手动操作

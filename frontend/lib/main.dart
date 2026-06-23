@@ -9,6 +9,7 @@ import 'screens/app_shell.dart';
 import 'services/chat_service.dart';
 import 'services/tutorial_service.dart';
 import 'services/voice_service.dart';
+import 'theme/app_colors.dart';
 
 void main() {
   runApp(const MyApp());
@@ -40,15 +41,15 @@ class MyApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
-        title: 'AI 教程助手',
+        title: '医路通 MediGuide',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          brightness: Brightness.dark,
+          brightness: Brightness.light,
           colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF667EEA),
-            brightness: Brightness.dark,
+            seedColor: AppColors.primary,
+            brightness: Brightness.light,
           ),
-          scaffoldBackgroundColor: const Color(0xFF0F0F1A),
+          scaffoldBackgroundColor: AppColors.scaffoldBg,
         ),
         home: const AppShell(),
       ),

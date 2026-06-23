@@ -7,6 +7,15 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+
+
+class CORSStaticFiles(StaticFiles):
+    """带 CORS 头的静态文件服务，解决 Flutter Web CanvasKit 加载跨域图片问题。"""
+
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        return response
 from starlette.datastructures import UploadFile
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -16,12 +25,12 @@ from infrastructure.logger import setup_logging, get_logger
 from infrastructure.log_capture import get_log_capture
 from infrastructure.session_manager import SessionManager
 from config import settings
-from routers import tutorial_router, chat_router, legacy_router, monitor_router, skill_router, video_router, agent_router, workflow_router
+from routers import tutorial_router, chat_router, monitor_router, skill_router, video_router, agent_router, workflow_router
 
 load_dotenv()
 
 logger = get_logger(__name__)
-VIDEO_STORE_DIR = Path(__file__).resolve().parent / "demo_videos"
+VIDEO_STORE_DIR = Path(__file__).resolve().parent / "sample_videos"
 
 limiter = Limiter(key_func=get_remote_address, default_limits=[settings.rate_limit])
 
@@ -32,7 +41,7 @@ async def lifespan(app: FastAPI):
     get_log_capture()
     VIDEO_STORE_DIR.mkdir(parents=True, exist_ok=True)
     logger.info("=" * 50)
-    logger.info("AI Tutorial Backend v2.0.0 starting...")
+    logger.info("MediGuide Backend v2.0.0 starting...")
     app.state.session_manager = SessionManager()
     app.state.ocr_service = None
     logger.info("SessionManager initialized")
@@ -42,11 +51,11 @@ async def lifespan(app: FastAPI):
     _asyncio.create_task(_preload_ocr())
 
     yield
-    logger.info("AI Tutorial Backend shutting down")
+    logger.info("MediGuide Backend shutting down")
 
 
 app = FastAPI(
-    title="AI Tutorial Backend",
+    title="MediGuide Backend",
     version="2.0.0",
     lifespan=lifespan,
     max_request_body_size=500 * 1024 * 1024,
@@ -84,18 +93,17 @@ app.include_router(agent_router.router)
 app.include_router(workflow_router.router)
 app.include_router(tutorial_router.router)
 app.include_router(chat_router.router)
-app.include_router(legacy_router.router)
 app.include_router(monitor_router.router)
 app.include_router(skill_router.router)
 app.include_router(video_router.router)
-app.mount("/videos", StaticFiles(directory=str(VIDEO_STORE_DIR)), name="videos")
+app.mount("/videos", CORSStaticFiles(directory=str(VIDEO_STORE_DIR)), name="videos")
 
 static_dir = Path(__file__).resolve().parent / "static"
 
 if static_dir.exists():
-    app.mount("/assets", StaticFiles(directory=str(static_dir / "assets")), name="assets")
-    app.mount("/canvaskit", StaticFiles(directory=str(static_dir / "canvaskit")), name="canvaskit")
-    app.mount("/icons", StaticFiles(directory=str(static_dir / "icons")), name="icons")
+    app.mount("/assets", CORSStaticFiles(directory=str(static_dir / "assets")), name="assets")
+    app.mount("/canvaskit", CORSStaticFiles(directory=str(static_dir / "canvaskit")), name="canvaskit")
+    app.mount("/icons", CORSStaticFiles(directory=str(static_dir / "icons")), name="icons")
 
     @app.get("/")
     async def root():
@@ -113,7 +121,7 @@ else:
     @app.get("/")
     async def root():
         return {
-            "service": "AI Tutorial Backend",
+            "service": "MediGuide Backend",
             "version": "2.0.0",
             "status": "running",
         }

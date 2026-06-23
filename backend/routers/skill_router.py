@@ -1,7 +1,7 @@
+import asyncio
 import json
 import os
 import tempfile
-import time
 import uuid
 from pathlib import Path
 
@@ -15,21 +15,21 @@ logger = get_logger(__name__)
 
 router = APIRouter(prefix="/api/skills", tags=["skills"])
 
-_DEMO_RESULTS_PATH = Path(__file__).resolve().parents[1] / "data" / "demo_results.json"
+_PRE_ANALYZED_RESULTS_PATH = Path(__file__).resolve().parents[1] / "data" / "pre_analyzed_results.json"
 
 
-def _load_demos() -> list[dict]:
-    if not _DEMO_RESULTS_PATH.exists():
+def _load_pre_analyzed() -> list[dict]:
+    if not _PRE_ANALYZED_RESULTS_PATH.exists():
         return []
-    with open(_DEMO_RESULTS_PATH, "r", encoding="utf-8") as f:
+    with open(_PRE_ANALYZED_RESULTS_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def _pick_demo(url: str) -> dict | None:
-    demos = _load_demos()
-    if not demos:
+def _pick_pre_analyzed(url: str) -> dict | None:
+    samples = _load_pre_analyzed()
+    if not samples:
         return None
-    return demos[abs(hash(url)) % len(demos)]
+    return samples[abs(hash(url)) % len(samples)]
 
 
 class AnalyzeRequest(BaseModel):
@@ -90,16 +90,16 @@ async def analyze_video_url(body: AnalyzeRequest):
         raise HTTPException(status_code=400, detail="请输入视频链接")
 
     logger.info("Web skill analyze: url=%s", url[:80])
-    time.sleep(1.8)
+    await asyncio.sleep(1.8)
 
-    demo = _pick_demo(url)
-    if demo:
-        title = str(demo.get("title", "教程"))
-        steps_data = demo.get("steps", [])
-        app_name = str(demo.get("app_name", ""))
-        app_package = str(demo.get("app_package", ""))
+    sample = _pick_pre_analyzed(url)
+    if sample:
+        title = str(sample.get("title", "教程"))
+        steps_data = sample.get("steps", [])
+        app_name = str(sample.get("app_name", ""))
+        app_package = str(sample.get("app_package", ""))
     else:
-        title = "演示教程"
+        title = "示例教程"
         steps_data = [
             {"instruction": "打开目标应用", "target_text": "", "target_type": "icon", "target_description": "应用图标", "page_description": "手机主屏幕"},
             {"instruction": "按照提示点击对应按钮", "target_text": "设置", "target_type": "text", "target_description": "设置选项", "page_description": "应用内页面"},
@@ -120,7 +120,7 @@ async def analyze_video_url(body: AnalyzeRequest):
     ]
 
     logger.info("Web skill analyze done: title='%s' steps=%d", title, len(steps))
-    return {"title": title, "steps": steps, "platform": "demo",
+    return {"title": title, "steps": steps, "platform": "sample",
             "app_name": app_name, "app_package": app_package}
 
 
@@ -141,15 +141,15 @@ async def analyze_video_upload(file: UploadFile = File(...)):
                 total += len(chunk)
         logger.info("Web skill upload: %s (%.1fMB)", file.filename, total / 1024 / 1024)
 
-        time.sleep(1.5)
-        demo = _pick_demo(str(uuid.uuid4()))
-        if demo:
-            title = str(demo.get("title", "教程"))
-            steps_data = demo.get("steps", [])
-            app_name = str(demo.get("app_name", ""))
-            app_package = str(demo.get("app_package", ""))
+        await asyncio.sleep(1.5)
+        sample = _pick_pre_analyzed(str(uuid.uuid4()))
+        if sample:
+            title = str(sample.get("title", "教程"))
+            steps_data = sample.get("steps", [])
+            app_name = str(sample.get("app_name", ""))
+            app_package = str(sample.get("app_package", ""))
         else:
-            title = "演示教程"
+            title = "示例教程"
             steps_data = [
                 {"instruction": "打开目标应用", "target_text": "", "target_type": "icon", "target_description": "应用图标", "page_description": "手机主屏幕"},
                 {"instruction": "按照提示点击对应按钮", "target_text": "设置", "target_type": "text", "target_description": "设置选项", "page_description": "应用内页面"},
@@ -169,7 +169,7 @@ async def analyze_video_upload(file: UploadFile = File(...)):
             for s in steps_data
         ]
         logger.info("Web skill upload analyze done: title='%s' steps=%d", title, len(steps))
-        return {"title": title, "steps": steps, "platform": "demo",
+        return {"title": title, "steps": steps, "platform": "sample",
                 "app_name": app_name, "app_package": app_package}
     except Exception as e:
         logger.warning("Web skill upload analyze fallback: %s", e)

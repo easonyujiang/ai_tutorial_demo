@@ -35,6 +35,42 @@ class TutorialAccessibilityService : AccessibilityService() {
         fun takeScreenshotBase64(): String? {
             return instance?.captureScreenBase64()
         }
+
+        fun performClick(targetText: String): Boolean {
+            android.util.Log.d("A11y", "performClick called: '$targetText'")
+            if (targetText.isBlank()) return false
+            val root = instance?.rootInActiveWindow ?: return false
+            val nodes = root.findAccessibilityNodeInfosByText(targetText)
+            for (node in nodes) {
+                val nodeText = node.text?.toString() ?: ""
+                if (!nodeText.contains(targetText, ignoreCase = true)) {
+                    node.recycle(); continue
+                }
+                // 优先点击自身 clickable，否则尝试点击父节点
+                var target = node
+                var found = false
+                var depth = 0
+                while (target != null && depth < 5) {
+                    if (target.isClickable) {
+                        target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                        found = true
+                        break
+                    }
+                    val parent = target.parent
+                    target.recycle()
+                    target = parent
+                    depth++
+                }
+                node.recycle()
+                if (found) {
+                    android.util.Log.d("A11y", "performClick success: '$targetText'")
+                    return true
+                }
+            }
+            root.recycle()
+            android.util.Log.d("A11y", "performClick failed: '$targetText'")
+            return false
+        }
     }
 
     override fun onServiceConnected() {

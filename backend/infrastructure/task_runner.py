@@ -8,22 +8,22 @@ from infrastructure.logger import get_logger
 
 logger = get_logger(__name__)
 
-_DEMO_RESULTS_PATH = Path(__file__).resolve().parents[1] / "data" / "demo_results.json"
+_PRE_ANALYZED_RESULTS_PATH = Path(__file__).resolve().parents[1] / "data" / "pre_analyzed_results.json"
 
 
-def _load_demos() -> list[dict]:
-    if not _DEMO_RESULTS_PATH.exists():
+def _load_pre_analyzed() -> list[dict]:
+    if not _PRE_ANALYZED_RESULTS_PATH.exists():
         return []
-    with open(_DEMO_RESULTS_PATH, "r", encoding="utf-8") as f:
+    with open(_PRE_ANALYZED_RESULTS_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def _pick_demo(_url: str) -> dict | None:
-    demos = _load_demos()
-    if not demos:
+def _pick_pre_analyzed(_url: str) -> dict | None:
+    samples = _load_pre_analyzed()
+    if not samples:
         return None
     h = abs(hash(_url))
-    return demos[h % len(demos)]
+    return samples[h % len(samples)]
 
 
 def _update_progress(session, manager, msg, status=None):
@@ -51,11 +51,11 @@ async def run_analysis(session: TutorialSession, session_manager):
         await _fake_delay("正在提取关键帧…", session, session_manager, 0.8)
         await _fake_delay("AI 模型分析中…", session, session_manager, 1.0)
 
-        demo = _pick_demo(video_url)
+        sample = _pick_pre_analyzed(video_url)
 
-        if demo:
-            session.title = str(demo.get("title", "教程"))
-            session.platform = "demo"
+        if sample:
+            session.title = str(sample.get("title", "教程"))
+            session.platform = "sample"
             session.steps = [
                 TutorialStep(
                     index=i,
@@ -65,16 +65,16 @@ async def run_analysis(session: TutorialSession, session_manager):
                     target_type=str(s.get("target_type", "text")),
                     page_description=str(s.get("page_description", "")),
                 )
-                for i, s in enumerate(demo.get("steps", []))
+                for i, s in enumerate(sample.get("steps", []))
             ]
             _update_progress(session, session_manager, f"分析完成，共 {len(session.steps)} 个步骤", SessionStatus.READY)
             elapsed = time.perf_counter() - t_start
-            logger.info("Analysis task DONE (demo): session=%s, title='%s', steps=%d (%.1fs)",
+            logger.info("Analysis task DONE (sample): session=%s, title='%s', steps=%d (%.1fs)",
                         session_id, session.title, len(session.steps), elapsed)
         else:
-            _update_progress(session, session_manager, "演示数据未就绪，使用默认教程", SessionStatus.READY)
-            session.title = "演示教程"
-            session.platform = "demo"
+            _update_progress(session, session_manager, "预分析数据未就绪，使用默认教程", SessionStatus.READY)
+            session.title = "示例教程"
+            session.platform = "sample"
             session.steps = [
                 TutorialStep(index=0, instruction="打开目标应用或回到需要操作的页面", target_text="", target_type="icon", target_description="手机桌面", page_description="手机主屏幕"),
                 TutorialStep(index=1, instruction="按照教程提示找到对应按钮并点击", target_text="设置", target_type="text", target_description="设置图标", page_description="应用列表页面"),
@@ -84,10 +84,10 @@ async def run_analysis(session: TutorialSession, session_manager):
             logger.info("Analysis task DONE (fallback): session=%s (%.1fs)", session_id, elapsed)
 
     except Exception as e:
-        session.progress = "分析完成（本地演示模式）"
+        session.progress = "分析完成（离线示例模式）"
         session.status = SessionStatus.READY
-        session.title = "演示教程"
-        session.platform = "demo"
+        session.title = "示例教程"
+        session.platform = "sample"
         session.steps = [
             TutorialStep(index=0, instruction="打开目标应用或回到需要操作的页面", target_text="", target_type="icon", target_description="手机桌面", page_description="手机主屏幕"),
             TutorialStep(index=1, instruction="按照教程提示找到对应按钮并点击", target_text="设置", target_type="text", target_description="设置图标", page_description="应用列表页面"),

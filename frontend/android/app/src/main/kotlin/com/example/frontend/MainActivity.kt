@@ -77,6 +77,23 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     }
 
+                    "launchApp" -> {
+                        val packageName = call.argument<String>("packageName") ?: ""
+                        if (packageName.isEmpty()) {
+                            result.success(false)
+                        } else {
+                            val intent = TutorialTargetResolver.buildAppIntent(this, packageName, "")
+                            startActivity(intent)
+                            result.success(true)
+                        }
+                    }
+
+                    "performAutoClick" -> {
+                        val targetText = call.argument<String>("targetText") ?: ""
+                        val ok = TutorialAccessibilityService.performClick(targetText)
+                        result.success(ok)
+                    }
+
                     else -> result.notImplemented()
                 }
             }

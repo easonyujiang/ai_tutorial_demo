@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
 import 'package:flutter/services.dart';
 import '../models/tutorial.dart';
 
@@ -153,6 +152,32 @@ class OverlayService {
       await _channel.invokeMethod('updateInstruction', {'text': text});
     } on MissingPluginException {
     } on PlatformException {
+    }
+  }
+
+  static Future<bool> launchApp(String packageName) async {
+    try {
+      final result = await _channel.invokeMethod<bool>('launchApp', {
+        'packageName': packageName,
+      });
+      return result ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  static Future<bool> performAutoClick(String targetText) async {
+    try {
+      final result = await _channel.invokeMethod<bool>('performAutoClick', {
+        'targetText': targetText,
+      });
+      return result ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
     }
   }
 }

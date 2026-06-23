@@ -9,3 +9,9 @@ backend/demo_videos/
 视频仓库.zip
 CMakeFiles/
 CMakeCache.txt
+
+# System files
+.DS_Store
+backend/.DS_Store
+
+# Build outputs

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "medi_sample_001",
+    "title": "异地就医备案",
+    "video_filename": "medi_sample_001.mp4",
+    "video_url": "/videos/medi_sample_001.mp4",
+    "steps": [
+      {
+        "instruction": "打开国家医保服务平台App，在首页找到并点击【异地就医】入口",
+        "target_text": "异地就医",
+        "target_type": "text",
+        "target_description": "首页中部蓝色图标入口",
+        "page_description": "国家医保服务平台App首页"
+      },
+      {
+        "instruction": "在异地就医页面中，点击【快速备案】按钮开始申请",
+        "target_text": "快速备案",
+        "target_type": "text",
+        "target_description": "页面中央蓝色按钮",
+        "page_description": "异地就医服务页面"
+      },
+      {
+        "instruction": "填写备案信息并提交，等待审核结果",
+        "target_text": "提交",
+        "target_type": "text",
+        "target_description": "页面底部蓝色提交按钮",
+        "page_description": "异地就医备案填写页面"
+      }
+    ],
+    "app_name": "国家医保服务平台",
+    "app_package": "com.ebt.insure",
+    "pre_analyzed_at": 1780151137.833498
+  },
+  {
+    "id": "medi_sample_002",
+    "title": "医保电子凭证激活",
+    "video_filename": "medi_sample_002.mp4",
+    "video_url": "/videos/medi_sample_002.mp4",
+    "steps": [
+      {
+        "instruction": "打开国家医保服务平台App，在首页点击【医保电子凭证】",
+        "target_text": "医保电子凭证",
+        "target_type": "text",
+        "target_description": "首页医保码入口",
+        "page_description": "国家医保服务平台App首页"
+      },
+      {
+        "instruction": "点击【立即激活】，按提示完成人脸识别",
+        "target_text": "立即激活",
+        "target_type": "text",
+        "target_description": "激活页面蓝色按钮",
+        "page_description": "医保电子凭证激活页面"
+      }
+    ],
+    "app_name": "国家医保服务平台",
+    "app_package": "com.ebt.insure",
+    "pre_analyzed_at": 1780151159.703212
+  }
+]

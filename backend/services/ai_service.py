@@ -59,8 +59,8 @@ def _is_placeholder_api_key(api_key: str) -> bool:
     return "your-api-key" in k or k == "sk-your-api-key-here"
 
 
-def _demo_analysis(reason: str = "") -> dict:
-    suffix = f"（演示模式：{reason}）" if reason else "（演示模式）"
+def _fallback_analysis(reason: str = "") -> dict:
+    suffix = f"（离线示例：{reason}）" if reason else "（离线示例）"
     return {
         "title": f"示例教程{suffix}",
         "app_name": "",
@@ -70,21 +70,21 @@ def _demo_analysis(reason: str = "") -> dict:
                 "instruction": "打开目标应用或回到需要操作的页面",
                 "target_text": "",
                 "target_type": "icon",
-                "target_description": "无（演示步骤）",
+                "target_description": "无（示例步骤）",
                 "page_description": "任意页面",
             },
             {
                 "instruction": "按照教程提示找到对应按钮并点击",
                 "target_text": "",
                 "target_type": "icon",
-                "target_description": "无（演示步骤）",
+                "target_description": "无（示例步骤）",
                 "page_description": "任意页面",
             },
             {
                 "instruction": "完成操作后返回本应用继续下一步",
                 "target_text": "",
                 "target_type": "icon",
-                "target_description": "无（演示步骤）",
+                "target_description": "无（示例步骤）",
                 "page_description": "任意页面",
             },
         ],
@@ -251,8 +251,8 @@ def analyze_video(video_path: str) -> dict:
     model = settings.openai_model or os.getenv("OPENAI_MODEL", "gpt-4o")
 
     if _is_placeholder_api_key(api_key):
-        logger.warning("OPENAI_API_KEY 未配置或为占位符，启用演示分析")
-        return _demo_analysis("未配置模型 API Key")
+        logger.warning("OPENAI_API_KEY 未配置或为占位符，启用离线示例分析")
+        return _fallback_analysis("未配置模型 API Key")
     if not base_url:
         raise RuntimeError("OPENAI_BASE_URL 环境变量未设置")
 
@@ -268,8 +268,8 @@ def analyze_video(video_path: str) -> dict:
     frames = _extract_frames(work_path)
 
     if not frames:
-        logger.warning("No frames extracted (ffmpeg unavailable), using demo analysis")
-        return _demo_analysis("ffmpeg 未安装，无法抽帧")
+        logger.warning("No frames extracted (ffmpeg unavailable), using fallback analysis")
+        return _fallback_analysis("ffmpeg 未安装，无法抽帧")
 
     image_parts = []
     total_size = 0
@@ -308,7 +308,7 @@ def analyze_video(video_path: str) -> dict:
         )
     except Exception as e:
         logger.error("API call failed: %s", e)
-        return _demo_analysis(f"模型请求失败：{e}")
+        return _fallback_analysis(f"模型请求失败：{e}")
 
     if response.usage:
         logger.info(
@@ -369,4 +369,90 @@ def analyze_video(video_path: str) -> dict:
         "app_name": app_name,
         "app_package": app_package,
         "steps": steps,
+    }
+
+
+INTENT_CLASSIFICATION_PROMPT = """你是医保经办智能助手「医路通」的意图识别模块。
+
+请根据用户输入，判断其意图并抽取关键实体。可识别的意图如下：
+
+- remote_medical: 异地就医、跨省/跨市就医备案、转诊备案
+- activate_card: 激活医保电子凭证、医保码、电子医保卡
+- outpatient_reimburse: 门诊费用报销、门诊费报销
+- enroll_insurance: 参保登记、首次参保、城乡居民参保
+- drug_price: 药品价格查询、集采药品、药价查询
+- family_binding: 家庭成员共济绑定、亲情账户、家庭共济
+- search: 搜索视频/教程/操作指南
+- greeting: 打招呼、询问功能/帮助
+- policy_question: 咨询医保政策、报销比例、办理条件、所需材料、有效期等
+- execute: 用户明确要求自动执行/帮我操作/帮我点/自动点击
+- unknown: 无法识别
+
+请按以下 JSON 格式输出，不要输出其他文字：
+{
+  "intent": "remote_medical",
+  "confidence": 0.95,
+  "skill_id": "medi_guide_001",
+  "entities": {
+    "location": "北京",
+    "type": "长期居住"
+  }
+}
+
+规则：
+1. intent 必须从上述列表中选择。
+2. confidence 为 0-1 的浮点数。
+3. skill_id 为医保场景时填写对应的 medi_guide_xxx；非医保场景可留空。
+4. entities 只放与意图相关的实体，如就医地、备案类型、成员关系等。
+5. 当用户说「帮我操作」「帮我点」「自动执行」「自动点击」等明确执行请求时，intent 必须为 execute，并在 entities 中保留最近一次涉及的 skill_id（如果有）。"""
+
+
+def get_openai_client() -> OpenAI | None:
+    """获取配置好的 OpenAI 客户端；未配置或占位符时返回 None。"""
+    api_key = settings.openai_api_key or os.getenv("OPENAI_API_KEY")
+    base_url = settings.openai_base_url or os.getenv("OPENAI_BASE_URL")
+
+    if _is_placeholder_api_key(api_key):
+        return None
+    if not base_url:
+        return None
+    return OpenAI(api_key=api_key, base_url=base_url, timeout=120.0)
+
+
+def classify_intent(text: str) -> dict:
+    """使用 LLM 进行意图识别与实体抽取，失败时抛出异常由调用方 fallback。"""
+    client = get_openai_client()
+    if client is None:
+        raise RuntimeError("OPENAI_API_KEY 未配置或为占位符")
+
+    model = settings.openai_model or os.getenv("OPENAI_MODEL", "gpt-4o")
+
+    response = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": INTENT_CLASSIFICATION_PROMPT},
+            {"role": "user", "content": text},
+        ],
+        response_format={"type": "json_object"},
+        max_tokens=512,
+    )
+
+    raw = response.choices[0].message.content
+    if not raw:
+        raise RuntimeError("模型返回空内容")
+
+    data = json.loads(raw)
+    intent = str(data.get("intent", "unknown")).lower()
+    confidence = float(data.get("confidence", 0.5))
+    skill_id = str(data.get("skill_id", ""))
+    entities = data.get("entities") or {}
+    if not isinstance(entities, dict):
+        entities = {}
+
+    logger.info("[LLM Intent] text=%s intent=%s confidence=%.2f skill_id=%s", text[:40], intent, confidence, skill_id)
+    return {
+        "intent": intent,
+        "confidence": confidence,
+        "skill_id": skill_id,
+        "entities": entities,
     }

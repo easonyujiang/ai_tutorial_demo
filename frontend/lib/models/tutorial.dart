@@ -6,6 +6,7 @@ class Tutorial {
   final List<TutorialStep> steps;
   final String launchPackage;
   final String launchActivity;
+  final String policyBasis;
 
   const Tutorial({
     required this.id,
@@ -13,6 +14,7 @@ class Tutorial {
     required this.steps,
     this.launchPackage = '',
     this.launchActivity = '',
+    this.policyBasis = '',
   });
 
   factory Tutorial.fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class Tutorial {
               ?.map((s) => TutorialStep.fromJson(s as Map<String, dynamic>))
               .toList() ??
           const <TutorialStep>[],
+      policyBasis: (json['policy_basis'] ?? '') as String,
     );
   }
 
@@ -64,6 +67,7 @@ class TutorialStep {
   final String status;
 
   final String imageAsset;
+  final String screenshot;
   final Rect relativeRect;
   final String bubbleDirection;
 
@@ -76,6 +80,7 @@ class TutorialStep {
     this.pageDescription = '',
     this.status = 'pending',
     this.imageAsset = '',
+    this.screenshot = '',
     this.relativeRect = const Rect.fromLTWH(0.1, 0.2, 0.8, 0.08),
     this.bubbleDirection = 'bottom',
   });
@@ -96,7 +101,9 @@ class TutorialStep {
   }
 
   factory TutorialStep.fromJson(Map<String, dynamic> json) {
-    final rect = (json['rect'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final rect = (json['rect'] as Map?)?.cast<String, dynamic>() ??
+        (json['highlight_rect'] as Map?)?.cast<String, dynamic>() ??
+        const {};
     final index = json['index'] as int? ?? 0;
     return TutorialStep(
       index: index,
@@ -107,6 +114,7 @@ class TutorialStep {
       pageDescription: (json['page_description'] ?? '') as String,
       status: (json['status'] ?? 'pending') as String,
       imageAsset: (json['image'] ?? '') as String,
+      screenshot: (json['screenshot'] ?? '') as String,
       relativeRect: Rect.fromLTWH(
         ((rect['left'] as num?)?.toDouble() ?? 0.1),
         ((rect['top'] as num?)?.toDouble() ?? 0.2),

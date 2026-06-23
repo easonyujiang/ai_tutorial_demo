@@ -6,6 +6,8 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o"
 
+    enable_llm_intent: bool = True
+
     ocr_engine: str = "easyocr"
     ocr_lang: str = "ch_sim"
 
