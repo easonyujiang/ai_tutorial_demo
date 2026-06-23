@@ -63,7 +63,7 @@
         "target_description": "首页中部蓝色图标入口",
         "target_type": "text",
         "page_description": "国家医保服务平台App首页",
-        "screenshot": "medi_001_01_home.jpg"
+        "screenshot": "out_of_province/step1.png"
       },
       {
         "instruction": "在异地就医页面中，点击【快速备案】按钮开始申请",
@@ -71,7 +71,7 @@
         "target_description": "页面中央蓝色按钮",
         "target_type": "text",
         "page_description": "异地就医服务页面",
-        "screenshot": "medi_001_02_service.jpg"
+        "screenshot": "out_of_province/step2.png"
       },
       {
         "instruction": "填写备案信息：选择就医地、备案类型（临时外出/长期居住）、开始日期和结束日期，完成后点击【提交】",
@@ -79,7 +79,7 @@
         "target_description": "页面底部蓝色提交按钮",
         "target_type": "text",
         "page_description": "异地就医备案信息填写页面",
-        "screenshot": "medi_001_03_form.jpg"
+        "screenshot": "out_of_province/step3.png"
       },
       {
         "instruction": "确认备案信息无误后，勾选【本人承诺】，点击【确认提交】完成备案",
@@ -87,7 +87,7 @@
         "target_description": "页面底部蓝色确认按钮",
         "target_type": "text",
         "page_description": "备案信息确认页面",
-        "screenshot": "medi_001_04_confirm.jpg"
+        "screenshot": "out_of_province/step4.png"
       }
     ],
     "created_at": "2026-06-19T10:00:00.000000",
@@ -109,7 +109,7 @@
         "target_description": "首页顶部蓝色卡片区域",
         "target_type": "text",
         "page_description": "国家医保服务平台App首页",
-        "screenshot": "medi_002_01_home.jpg"
+        "screenshot": "health_code/step1.png"
       },
       {
         "instruction": "阅读服务协议后，勾选【我已阅读并同意】，点击【立即激活】按钮",
@@ -117,7 +117,7 @@
         "target_description": "页面底部蓝色按钮",
         "target_type": "text",
         "page_description": "医保电子凭证激活协议页面",
-        "screenshot": "medi_002_02_agreement.jpg"
+        "screenshot": "health_code/step2.png"
       },
       {
         "instruction": "根据提示进行人脸识别验证：将人脸对准取景框，按提示眨眼或点头",
@@ -125,7 +125,7 @@
         "target_description": "页面中央圆形取景框，下方有【开始验证】按钮",
         "target_type": "icon",
         "page_description": "人脸识别验证页面",
-        "screenshot": "medi_002_03_face.jpg"
+        "screenshot": "health_code/step3.png"
       },
       {
         "instruction": "验证通过后设置医保电子凭证密码（6位数字），完成后点击【确认】",
@@ -133,7 +133,7 @@
         "target_description": "密码输入框下方的蓝色确认按钮",
         "target_type": "text",
         "page_description": "设置凭证密码页面",
-        "screenshot": "medi_002_04_password.jpg"
+        "screenshot": "health_code/step4.png"
       }
     ],
     "created_at": "2026-06-19T10:00:00.000000",
@@ -155,7 +155,7 @@
         "target_description": "医保服务列表中的蓝色入口项",
         "target_type": "text",
         "page_description": "国家医保服务平台App首页或医保服务列表",
-        "screenshot": "medi_003_01_home.jpg"
+        "screenshot": "outpatient_claim/step1.png"
       },
       {
         "instruction": "选择就诊类型（门诊/急诊）和就诊日期，上传门诊发票照片（拍照或从相册选择）",
@@ -163,7 +163,7 @@
         "target_description": "页面上方的【拍照上传】或【从相册选择】按钮",
         "target_type": "icon",
         "page_description": "门诊费用报销申请信息填写页面",
-        "screenshot": "medi_003_02_form.jpg"
+        "screenshot": "outpatient_claim/step2.png"
       },
       {
         "instruction": "填写费用明细：诊疗费、药费、检查费等各分项金额，系统自动计算报销比例",
@@ -171,7 +171,7 @@
         "target_description": "页面中部费用明细填写区域",
         "target_type": "text",
         "page_description": "费用明细录入页面",
-        "screenshot": "medi_003_03_details.jpg"
+        "screenshot": "outpatient_claim/step3.png"
       },
       {
         "instruction": "核对报销信息后，点击【提交申请】，系统显示审核周期和预计到账时间",
@@ -179,7 +179,7 @@
         "target_description": "页面底部蓝色提交按钮",
         "target_type": "text",
         "page_description": "报销信息确认页面",
-        "screenshot": "medi_003_04_confirm.jpg"
+        "screenshot": "outpatient_claim/step4.png"
       }
     ],
     "created_at": "2026-06-19T10:00:00.000000",
@@ -201,7 +201,7 @@
         "target_description": "首页服务列表中的蓝色入口项",
         "target_type": "text",
         "page_description": "国家医保服务平台App首页",
-        "screenshot": "medi_004_01_home.jpg"
+        "screenshot": "enrollment/step1.png"
       },
       {
         "instruction": "选择参保类型（城乡居民/灵活就业），填写个人基本信息（姓名、身份证号、户籍地址等）",
@@ -209,7 +209,7 @@
         "target_description": "页面顶部参保类型选择区域",
         "target_type": "text",
         "page_description": "参保登记信息填写页面",
-        "screenshot": "medi_004_02_form.jpg"
+        "screenshot": "enrollment/step2.png"
       },
       {
         "instruction": "上传身份证正反面照片，进行人脸核验后点击【提交登记】，等待审核结果",
@@ -217,7 +217,7 @@
         "target_description": "页面底部蓝色提交按钮",
         "target_type": "text",
         "page_description": "参保材料上传及确认页面",
-        "screenshot": "medi_004_03_upload.jpg"
+        "screenshot": "enrollment/step3.png"
       }
     ],
     "created_at": "2026-06-19T10:00:00.000000",
@@ -239,7 +239,7 @@
         "target_description": "医保服务列表中的蓝色查询入口",
         "target_type": "text",
         "page_description": "国家医保服务平台App首页或服务列表",
-        "screenshot": "medi_005_01_home.jpg"
+        "screenshot": "drug_price/step1.png"
       },
       {
         "instruction": "在搜索框中输入药品名称（如阿托伐他汀），系统显示集采价格、医保支付标准和生产厂家",
@@ -247,7 +247,7 @@
         "target_description": "页面顶部搜索框，带放大镜图标",
         "target_type": "icon",
         "page_description": "药品目录查询搜索页面",
-        "screenshot": "medi_005_02_search.jpg"
+        "screenshot": "drug_price/step2.png"
       },
       {
         "instruction": "点击具体药品条目查看详情，包括规格、生产企业、集采中选价格、医保支付标准等完整信息",
@@ -255,7 +255,7 @@
         "target_description": "药品列表每行右侧的【详情】或箭头图标",
         "target_type": "text",
         "page_description": "药品搜索结果列表页面",
-        "screenshot": "medi_005_03_list.jpg"
+        "screenshot": "drug_price/step3.png"
       }
     ],
     "created_at": "2026-06-19T10:00:00.000000",
@@ -277,7 +277,7 @@
         "target_description": "首页中部蓝色卡片入口",
         "target_type": "text",
         "page_description": "国家医保服务平台App首页",
-        "screenshot": "medi_006_01_home.jpg"
+        "screenshot": "family_binding/step1.png"
       },
       {
         "instruction": "点击【添加家庭成员】，选择成员关系（配偶/父母/子女）",
@@ -285,7 +285,7 @@
         "target_description": "亲情账户页面中的蓝色添加按钮",
         "target_type": "text",
         "page_description": "亲情账户管理页面",
-        "screenshot": "medi_006_02_add.jpg"
+        "screenshot": "family_binding/step2.png"
       },
       {
         "instruction": "填写家庭成员姓名和身份证号，上传成员身份证照片和关系证明（户口本/结婚证），进行成员人脸识别验证",
@@ -293,7 +293,7 @@
         "target_description": "页面上传区域的【拍照】或【从相册选择】按钮",
         "target_type": "icon",
         "page_description": "添加家庭成员信息填写及材料上传页面",
-        "screenshot": "medi_006_03_form.jpg"
+        "screenshot": "family_binding/step3.png"
       },
       {
         "instruction": "确认共济绑定信息无误后，勾选协议并点击【确认绑定】，提交后等待审核通过",
@@ -301,7 +301,7 @@
         "target_description": "页面底部蓝色确认按钮",
         "target_type": "text",
         "page_description": "共济绑定信息确认页面",
-        "screenshot": "medi_006_04_confirm.jpg"
+        "screenshot": "family_binding/step4.png"
       }
     ],
     "created_at": "2026-06-19T10:00:00.000000",

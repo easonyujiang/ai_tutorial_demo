@@ -250,48 +250,52 @@ class GuideAgent:
             "target_text": step.get("target_text", ""),
             "page_description": step.get("page_description", ""),
             "screenshot": step.get("screenshot", ""),
-            "highlight_rect": self._resolve_rect(step.get("target_text", "")),
+            "highlight_rect": self._resolve_rect(skill.get("id"), step_index),
             "policy_basis": skill.get("policy_basis", ""),
         }}
 
     @staticmethod
-    def _resolve_rect(target_text: str) -> dict:
-        t = target_text
-        # 医保经办场景高亮区域（与前端 tutorial_player_page.dart 保持一致）
-        if "异地就医" in t:
-            return {"left": 0.05, "top": 0.34, "width": 0.38, "height": 0.06}
-        if "快速备案" in t:
-            return {"left": 0.15, "top": 0.28, "width": 0.60, "height": 0.06}
-        if "医保电子凭证" in t:
-            return {"left": 0.08, "top": 0.12, "width": 0.62, "height": 0.08}
-        if "立即激活" in t:
-            return {"left": 0.20, "top": 0.72, "width": 0.60, "height": 0.08}
-        if "门诊费用" in t or "门诊报销" in t:
-            return {"left": 0.08, "top": 0.38, "width": 0.57, "height": 0.05}
-        if "参保登记" in t:
-            return {"left": 0.08, "top": 0.50, "width": 0.42, "height": 0.05}
-        if "参保类型" in t:
-            return {"left": 0.10, "top": 0.24, "width": 0.65, "height": 0.06}
-        if "提交" in t and "登记" in t:
-            return {"left": 0.15, "top": 0.62, "width": 0.60, "height": 0.07}
-        if "提交申请" in t:
-            return {"left": 0.15, "top": 0.78, "width": 0.60, "height": 0.07}
-        if t == "提交":
-            return {"left": 0.15, "top": 0.78, "width": 0.60, "height": 0.07}
-        if "确认提交" in t or "确认绑定" in t:
-            return {"left": 0.15, "top": 0.82, "width": 0.70, "height": 0.08}
-        if t == "确认":
-            return {"left": 0.20, "top": 0.80, "width": 0.60, "height": 0.08}
-        if "药品目录" in t:
-            return {"left": 0.08, "top": 0.45, "width": 0.48, "height": 0.05}
-        if "亲情账户" in t:
-            return {"left": 0.06, "top": 0.55, "width": 0.38, "height": 0.05}
-        if "添加家庭" in t or "添加家庭成员" in t:
-            return {"left": 0.15, "top": 0.22, "width": 0.70, "height": 0.06}
-        if "费用明细" in t:
-            return {"left": 0.10, "top": 0.45, "width": 0.50, "height": 0.05}
-        if t == "详情":
-            return {"left": 0.78, "top": 0.22, "width": 0.14, "height": 0.05}
+    def _resolve_rect(skill_id: str, step_index: int) -> dict:
+        # 精确高亮区域映射（来自 medi_guide demo_scenes.dart）
+        exact = {
+            "medi_guide_001": [
+                {"left": 0.05, "top": 0.38, "width": 0.42, "height": 0.08},
+                {"left": 0.05, "top": 0.28, "width": 0.90, "height": 0.10},
+                {"left": 0.05, "top": 0.52, "width": 0.90, "height": 0.07},
+                {"left": 0.25, "top": 0.72, "width": 0.50, "height": 0.07},
+            ],
+            "medi_guide_002": [
+                {"left": 0.05, "top": 0.22, "width": 0.50, "height": 0.08},
+                {"left": 0.25, "top": 0.60, "width": 0.50, "height": 0.07},
+                {"left": 0.10, "top": 0.40, "width": 0.80, "height": 0.12},
+                {"left": 0.15, "top": 0.65, "width": 0.70, "height": 0.08},
+            ],
+            "medi_guide_003": [
+                {"left": 0.05, "top": 0.30, "width": 0.55, "height": 0.08},
+                {"left": 0.05, "top": 0.35, "width": 0.90, "height": 0.12},
+                {"left": 0.05, "top": 0.50, "width": 0.90, "height": 0.15},
+                {"left": 0.25, "top": 0.75, "width": 0.50, "height": 0.07},
+            ],
+            "medi_guide_004": [
+                {"left": 0.05, "top": 0.35, "width": 0.45, "height": 0.08},
+                {"left": 0.05, "top": 0.30, "width": 0.90, "height": 0.20},
+                {"left": 0.25, "top": 0.70, "width": 0.50, "height": 0.07},
+            ],
+            "medi_guide_005": [
+                {"left": 0.05, "top": 0.38, "width": 0.50, "height": 0.08},
+                {"left": 0.05, "top": 0.15, "width": 0.90, "height": 0.07},
+                {"left": 0.05, "top": 0.30, "width": 0.90, "height": 0.25},
+            ],
+            "medi_guide_006": [
+                {"left": 0.05, "top": 0.35, "width": 0.55, "height": 0.08},
+                {"left": 0.30, "top": 0.20, "width": 0.45, "height": 0.07},
+                {"left": 0.05, "top": 0.45, "width": 0.90, "height": 0.15},
+                {"left": 0.25, "top": 0.72, "width": 0.50, "height": 0.07},
+            ],
+        }
+        steps = exact.get(skill_id, [])
+        if 0 <= step_index < len(steps):
+            return steps[step_index]
         return {"left": 0.10, "top": 0.45, "width": 0.55, "height": 0.07}
 
 
