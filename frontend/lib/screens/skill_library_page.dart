@@ -363,11 +363,10 @@ class _SkillLibraryPageState extends State<SkillLibraryPage> {
                     const Spacer(),
                     TextButton(
                       onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
                         await Clipboard.setData(ClipboardData(text: videoUrl));
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('已复制视频链接')),
-                        );
+                        if (!mounted) return;
+                        messenger.showSnackBar(const SnackBar(content: Text('已复制视频链接')));
                       },
                       child: const Text('复制链接', style: TextStyle(color: AppColors.primary, fontSize: 11)),
                     ),

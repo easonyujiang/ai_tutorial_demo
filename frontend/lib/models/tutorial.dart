@@ -95,6 +95,7 @@ class TutorialStep {
       pageDescription: pageDescription,
       status: status,
       imageAsset: imageAsset,
+      screenshot: screenshot,
       relativeRect: relativeRect ?? this.relativeRect,
       bubbleDirection: bubbleDirection,
     );

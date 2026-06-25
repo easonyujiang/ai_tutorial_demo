@@ -13,12 +13,16 @@ class TutorialPlayerPage extends StatefulWidget {
   final Tutorial tutorial;
   final String? policyBasis;
   final bool stepMode;
+  final int? stepModeIndex;
+  final int? stepModeTotal;
 
   const TutorialPlayerPage({
     super.key,
     required this.tutorial,
     this.policyBasis,
     this.stepMode = false,
+    this.stepModeIndex,
+    this.stepModeTotal,
   });
 
   @override
@@ -28,7 +32,6 @@ class TutorialPlayerPage extends StatefulWidget {
 class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
   late Tutorial _tutorial;
   int _currentIndex = 0;
-  bool _showPolicy = false;
   bool _showSummary = false;
 
   @override
@@ -38,7 +41,9 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
   }
 
   TutorialStep get _currentStep => _tutorial.steps[_currentIndex];
-  bool get _isLastStep => _currentIndex >= _tutorial.steps.length - 1;
+  int get _displayIndex => widget.stepMode ? (widget.stepModeIndex ?? _currentIndex) : _currentIndex;
+  int get _displayTotal => widget.stepMode ? (widget.stepModeTotal ?? _tutorial.steps.length) : _tutorial.steps.length;
+  bool get _isLastStep => _displayIndex >= _displayTotal - 1;
 
   void _advance() {
     if (widget.stepMode) {
@@ -51,22 +56,6 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
     }
     setState(() {
       _currentIndex++;
-      _showPolicy = false;
-    });
-  }
-
-  void _goBack() {
-    if (widget.stepMode) {
-      Navigator.of(context).pop(false);
-      return;
-    }
-    if (_currentIndex <= 0) {
-      Navigator.of(context).pop();
-      return;
-    }
-    setState(() {
-      _currentIndex--;
-      _showPolicy = false;
     });
   }
 
@@ -75,14 +64,11 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
     if (_showSummary) return _buildSummaryScreen();
 
     final step = _currentStep;
-    final screenW = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(screenW),
             Expanded(
               child: LayoutBuilder(
                 builder: (ctx, constraints) {
@@ -105,14 +91,7 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
                             relativeRect: step.relativeRect,
                             onAdvance: _advance,
                           ),
-                          _PolicyBubble(
-                            step: step,
-                            screenW: phoneW,
-                            policyBasis: widget.policyBasis,
-                            showPolicy: _showPolicy,
-                            onTogglePolicy: () => setState(() => _showPolicy = !_showPolicy),
-                            onAdvance: _advance,
-                          ),
+                          _buildExitButton(),
                         ],
                       ),
                     ),
@@ -120,112 +99,28 @@ class _TutorialPlayerPageState extends State<TutorialPlayerPage> {
                 },
               ),
             ),
-            _buildBottomNav(screenW),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTopBar(double screenW) {
-    final isCompact = screenW < 360;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 12, vertical: 4),
-      color: AppColors.cardBg,
-      child: Row(
-        children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => Navigator.of(context).pop(),
-              child: const Padding(
-                padding: EdgeInsets.all(8),
-                child: Icon(Icons.close, color: AppColors.textSecondary, size: 20),
-              ),
-            ),
+  Widget _buildExitButton() {
+    return Positioned(
+      top: 12,
+      left: 12,
+      child: Material(
+        color: Colors.black.withAlpha(96),
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => Navigator.of(context).pop(),
+          child: const SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(Icons.close, color: Colors.white, size: 24),
           ),
-          SizedBox(width: isCompact ? 6 : 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _tutorial.title,
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: isCompact ? 13 : 14, fontWeight: FontWeight.w600),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  '步骤 ${_currentIndex + 1} / ${_tutorial.steps.length}',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          // 步骤指示器
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(_tutorial.steps.length, (i) => Container(
-              margin: const EdgeInsets.symmetric(horizontal: 2),
-              width: i == _currentIndex ? 12 : 5,
-              height: 5,
-              decoration: BoxDecoration(
-                color: i <= _currentIndex ? AppColors.primary : AppColors.border,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            )),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomNav(double screenW) {
-    final isCompact = screenW < 360;
-    return Container(
-      padding: EdgeInsets.fromLTRB(isCompact ? 10 : 16, 8, isCompact ? 10 : 16, 10),
-      color: AppColors.cardBg,
-      child: Row(
-        children: [
-          OutlinedButton(
-            onPressed: _goBack,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.textSecondary,
-              side: const BorderSide(color: AppColors.border),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              minimumSize: Size(isCompact ? 60 : 72, 44),
-              padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 14),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.arrow_back, size: 16),
-                const SizedBox(width: 4),
-                Text(_currentIndex == 0 ? '退出' : '上一步', style: TextStyle(fontSize: isCompact ? 12 : 13)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: FilledButton(
-              onPressed: _advance,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                minimumSize: const Size(0, 46),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(_isLastStep ? '完成' : '确认', style: TextStyle(fontSize: isCompact ? 14 : 15, fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 6),
-                  Icon(Icons.check, size: isCompact ? 18 : 20),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -407,100 +302,6 @@ class _CutoutOverlay extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-// ── 底部气泡组件 ─────────────────────────────────────────────────────
-
-class _PolicyBubble extends StatelessWidget {
-  final TutorialStep step;
-  final double screenW;
-  final String? policyBasis;
-  final bool showPolicy;
-  final VoidCallback onTogglePolicy;
-  final VoidCallback onAdvance;
-
-  const _PolicyBubble({
-    required this.step,
-    required this.screenW,
-    required this.policyBasis,
-    required this.showPolicy,
-    required this.onTogglePolicy,
-    required this.onAdvance,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final hasPolicy = policyBasis != null && policyBasis!.isNotEmpty;
-    final isCompact = screenW < 360;
-    return Positioned(
-      bottom: 16,
-      left: 16,
-      right: 16,
-      child: GestureDetector(
-        onTap: onAdvance,
-        child: Container(
-          padding: EdgeInsets.all(isCompact ? 12 : 14),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [BoxShadow(color: Colors.black.withAlpha(40), blurRadius: 10, offset: const Offset(0, 4))],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(step.instruction,
-                        style: TextStyle(color: Colors.white, fontSize: isCompact ? 13 : 15, fontWeight: FontWeight.w600, height: 1.4)),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 28, height: 28,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withAlpha(40),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.touch_app, color: Colors.white, size: 16),
-                  ),
-                ],
-              ),
-              // 页面描述
-              if (step.pageDescription.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(step.pageDescription,
-                    style: TextStyle(color: const Color(0xFFBBDEFB), fontSize: isCompact ? 11 : 12)),
-              ],
-              // 政策依据折叠
-              if (hasPolicy) ...[
-                const SizedBox(height: 8),
-                const Divider(color: Color(0x40FFFFFF), height: 1),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: onTogglePolicy,
-                  child: Row(
-                    children: [
-                      const Text('📋', style: TextStyle(fontSize: 13)),
-                      const SizedBox(width: 6),
-                      const Text('政策依据', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500)),
-                      const Spacer(),
-                      Icon(showPolicy ? Icons.expand_less : Icons.expand_more, color: Colors.white70, size: 18),
-                    ],
-                  ),
-                ),
-                if (showPolicy) ...[
-                  const SizedBox(height: 6),
-                  Text(policyBasis!,
-                      style: TextStyle(color: const Color(0xFFE8F4FD), fontSize: isCompact ? 10 : 11, height: 1.5)),
-                ],
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

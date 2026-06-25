@@ -6,6 +6,7 @@ import '../models/tutorial.dart';
 import '../services/tutorial_service.dart';
 import '../services/voice_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/highlight_rects.dart';
 import 'tutorial_player_page.dart';
 
 /// Agent 对话首页 — 默认首页
@@ -189,6 +190,8 @@ class _AgentChatPageState extends State<AgentChatPage> {
         tutorial: tutorial,
         policyBasis: tutorial.policyBasis.isNotEmpty ? tutorial.policyBasis : null,
         stepMode: true,
+        stepModeIndex: (p['step_index'] as int?) ?? (p['current_step'] as int?),
+        stepModeTotal: p['total_steps'] as int?,
       ),
       transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
         const begin = Offset(1.0, 0.0);
@@ -218,8 +221,59 @@ class _AgentChatPageState extends State<AgentChatPage> {
   }
 
   void _startGuide(String skillId, String title, String policy) {
-    _sendMessage('我要办理$title');
-    _scrollToEnd();
+    _openFullGuide(skillId, title, policy);
+  }
+
+  Future<void> _openFullGuide(String skillId, String title, String policy) async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      final data = await _service.fetchSkill(skillId);
+      final rawSteps = data['steps'] as List? ?? [];
+      final steps = rawSteps.asMap().entries.map<TutorialStep>((entry) {
+        final idx = entry.key;
+        final s = (entry.value as Map).cast<String, dynamic>();
+        return TutorialStep(
+          index: idx,
+          instruction: (s['instruction'] ?? '') as String,
+          targetText: (s['target_text'] ?? '') as String,
+          targetDescription: (s['target_description'] ?? '') as String,
+          targetType: (s['target_type'] ?? 'text') as String,
+          pageDescription: (s['page_description'] ?? '') as String,
+          screenshot: (s['screenshot'] ?? '') as String,
+          relativeRect: HighlightRects.resolve(skillId, idx),
+        );
+      }).toList();
+
+      if (steps.isEmpty) {
+        await _sendMessage('我要办理$title');
+        return;
+      }
+
+      final tutorial = Tutorial(
+        id: skillId,
+        title: (data['title'] ?? title) as String,
+        steps: steps,
+        launchPackage: (data['launch_package'] ?? '') as String,
+        launchActivity: (data['launch_activity'] ?? '') as String,
+        policyBasis: (data['policy_basis'] ?? policy) as String,
+      );
+
+      if (!mounted) return;
+      await _voice.stopSpeaking();
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => TutorialPlayerPage(
+            tutorial: tutorial,
+            policyBasis: tutorial.policyBasis.isNotEmpty ? tutorial.policyBasis : null,
+          ),
+        ),
+      );
+    } catch (_) {
+      await _sendMessage('我要办理$title');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
@@ -628,4 +682,3 @@ class _PolicyAnswer extends StatelessWidget {
     );
   }
 }
-

@@ -36,7 +36,7 @@ dependencies:
   uuid: ^4.0.0
   permission_handler: ^11.0.0
   web_socket_channel: ^3.0.0
-  speech_to_text: ^6.6.0
+  speech_to_text: ^7.0.0
   flutter_tts: ^4.0.2
   image_picker: ^1.1.2
 

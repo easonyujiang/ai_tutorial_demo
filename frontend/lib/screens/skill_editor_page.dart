@@ -385,9 +385,10 @@ class _SkillEditorPageState extends State<SkillEditorPage> {
                     const Expanded(child: Text('已关联视频', style: TextStyle(color: AppColors.primary, fontSize: 11))),
                     TextButton(
                       onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
                         await Clipboard.setData(ClipboardData(text: _videoUrl!));
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('已复制视频链接')));
+                        if (!mounted) return;
+                        messenger.showSnackBar(const SnackBar(content: Text('已复制视频链接')));
                       },
                       child: const Text('复制', style: TextStyle(color: AppColors.primary, fontSize: 11)),
                     ),

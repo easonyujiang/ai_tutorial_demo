@@ -14,6 +14,7 @@ from infrastructure.logger import get_logger
 logger = get_logger(__name__)
 
 router = APIRouter(prefix="/api/skills", tags=["skills"])
+SCREENSHOT_DIR = Path(__file__).resolve().parents[1] / "static" / "assets" / "screenshots"
 
 _PRE_ANALYZED_RESULTS_PATH = Path(__file__).resolve().parents[1] / "data" / "pre_analyzed_results.json"
 
@@ -81,6 +82,35 @@ async def delete_skill(skill_id: str):
         raise HTTPException(status_code=404, detail="技能不存在")
     logger.info("Skill deleted: %s", skill_id)
     return {"ok": True}
+
+
+@router.post("/{skill_id}/steps/{step_index}/screenshot")
+async def upload_step_screenshot(skill_id: str, step_index: int, file: UploadFile = File(...)):
+    store = get_skill_store()
+    skill = store.get(skill_id)
+    if not skill:
+        raise HTTPException(status_code=404, detail="技能不存在")
+
+    if step_index < 0 or step_index >= len(skill.steps):
+        raise HTTPException(status_code=400, detail="步骤索引无效")
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="请选择图片文件")
+
+    suffix = Path(file.filename).suffix.lower() or ".png"
+    relative_path = f"{skill_id}/step{step_index + 1}{suffix}"
+    target_path = SCREENSHOT_DIR / skill_id / f"step{step_index + 1}{suffix}"
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="图片文件为空")
+
+    target_path.write_bytes(data)
+    skill.steps[step_index].screenshot = relative_path
+    store.update(skill_id, skill)
+
+    logger.info("Screenshot uploaded: skill=%s step=%d path=%s", skill_id, step_index + 1, relative_path)
+    return {"ok": True, "screenshot": relative_path}
 
 
 @router.post("/analyze")

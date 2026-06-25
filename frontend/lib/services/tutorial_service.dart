@@ -179,6 +179,10 @@ class TutorialService {
     return raw.map((e) => e as Map<String, dynamic>).toList();
   }
 
+  Future<Map<String, dynamic>> fetchSkill(String skillId) async {
+    return await _get('/api/skills/$skillId');
+  }
+
   Future<Map<String, dynamic>> createSkill(Map<String, dynamic> body) async {
     return await _post('/api/skills', body: body);
   }

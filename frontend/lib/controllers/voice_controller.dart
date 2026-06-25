@@ -91,12 +91,12 @@ class VoiceController extends ChangeNotifier {
     void Function(String, String, {ChatMessageKind? kind}) updateMessage,
   ) async {
     final demoId = _uuid.v4();
-    updateMessage(demoId, '语音对话中... (演示模式)');
+    updateMessage(demoId, '语音对话中...');
 
     try {
       await _voiceService.startAudioStream(demoMode: true);
     } catch (e) {
-      updateMessage(demoId, '演示模式语音启动失败：$e');
+      updateMessage(demoId, '语音启动失败：$e');
       _isActive = false;
       _emitIfAlive();
       return;
